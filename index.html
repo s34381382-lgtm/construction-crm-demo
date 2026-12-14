@@ -153,7 +153,7 @@ form[data-op=accept],form[data-op=reject]{margin-top:12px;gap:15px;grid-template
  :root[data-motion=show] dialog[open] #tiles i{animation:tileIn .24s calc(55ms + 9ms*var(--n)) var(--ease) backwards;transform-origin:bottom}
  @media(max-width:560px){:root:not([data-motion=off]) dialog[open]{animation:sheetUp .29s var(--ease)}}
 }
-:root[data-motion=off] *,:root[data-motion=off] *:before,:root[data-motion=off] *:after{animation:none!important;transition:none!important}
+:root[data-motion=off],:root[data-motion=off] *,:root[data-motion=off] *:before,:root[data-motion=off] *:after{animation:none!important;transition:none!important}
 :root[data-motion=off] button:active{transform:none}
 @media print{dialog::before{display:none!important}.paper{box-shadow:none}dialog{border:none;box-shadow:none}dialog[open]::backdrop{background:white}}
 
@@ -354,18 +354,19 @@ dialog.fallback:not([open]){display:none}dialog.fallback[open]{display:block;pos
 @media(max-width:360px){:root main .hero .planRow small{font-size:14px}:root .workBreakdown .entry b{font-size:15px}}
 @media(prefers-reduced-motion:no-preference){
  .meter .glint{position:absolute;inset:0 auto 0 0;width:var(--sent);overflow:hidden;pointer-events:none}
- :root[data-motion=show] main .meter.lit .glint:before{content:'';position:absolute;inset:0;background:linear-gradient(112deg,transparent 23%,#fff8dd21 50%,transparent 77%);animation:meterLight 2.8s linear infinite}
+ :root[data-motion=show] main .meter.lit .glint:before{content:'';position:absolute;inset:0;background:linear-gradient(112deg,transparent 23%,#fff8dd21 50%,transparent 77%);animation:meterLight 1.55s ease-out forwards}
  :root:has(dialog[open]) main .meter.lit .glint:before{animation-play-state:paused}
 }
 @keyframes meterLight{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
-}@media print{#helpText,#explain,.helpStatus{display:none!important}}
+}
+@media print{#helpText,#explain,.helpStatus{display:none!important}}
 @media screen{
 :root{--help-top:env(safe-area-inset-top,0px);--help-bottom:env(safe-area-inset-bottom,0px);--help-left:env(safe-area-inset-left,0px);--help-right:env(safe-area-inset-right,0px)}
 #helpText[hidden]{display:none!important}
 #helpText:not([hidden]){position:fixed;inset:auto;margin:0;z-index:9999;pointer-events:auto;background:#fff9ed;color:#24211e;border:1px solid #aa9274;border-radius:12px;box-shadow:0 6px 18px #0005;padding:12px 15px;line-height:1.45;font-size:15px;font-weight:650;width:min(315px,calc(100vw - 16px));height:auto;overflow-wrap:anywhere;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;text-shadow:none;text-align:left;white-space:normal}
 #helpText>span{display:block}
 #helpText[data-panel]::before{content:attr(data-panel);display:block;font-weight:800;margin-bottom:5px}
-#helpText[data-source=prompt],#helpText[data-source=tap]:not([data-panel]){pointer-events:none}
+#helpText[data-source=prompt]{pointer-events:none}
 #helpText::backdrop{background:transparent;pointer-events:none}
 .helpStatus{position:fixed!important;top:0;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 :root[data-theme=day] #helpText{background:#122b44;color:#fff;border-color:#516b83}
@@ -404,7 +405,7 @@ dialog.fallback:not([open]){display:none}dialog.fallback[open]{display:block;pos
 :root body main .hero .meterLabel{text-shadow:0 1px 2px #0009}
 @media(max-width:830px){:root[data-theme] body nav{gap:3px;padding-inline:4px}:root[data-theme] body nav button{min-width:0;padding-inline:0;border-radius:9px}:root body header .row:first-child{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}:root body header label[for=site]{display:block;grid-column:1/-1}:root body header #site{min-width:0;width:100%}:root body header button[data-a=new]{font-size:13px;padding:5px 9px;width:auto}:root body header .row:last-child{gap:7px}:root body header .context{font-size:13px}}
 @media(prefers-reduced-motion:no-preference){
-:root[data-motion=show] main .drafting :is(.walls,.measure,.base){animation:buildLoop 4.6s cubic-bezier(.25,.68,.24,1) infinite both;transform-box:fill-box;transform-origin:center;animation-play-state:paused}
+:root[data-motion=show] main .drafting :is(.walls,.measure,.base){animation:buildLoop 1.6s cubic-bezier(.25,.68,.24,1) backwards;transform-box:fill-box;transform-origin:center;animation-play-state:paused}
 :root[data-motion=show] main .drafting .walls{animation-delay:.15s}
 :root[data-motion=show] main .drafting .measure{animation-delay:.32s}
 :root[data-motion=show]:not(.rest) main .drafting.lit :is(.walls,.measure,.base){animation-play-state:running}
@@ -644,13 +645,10 @@ html:root[data-theme]{min-height:100%;min-height:100vh;background-repeat:no-repe
  :root[data-theme] body aside nav button{height:clamp(44px,6.2vh,57px);min-height:44px;font-size:16px;border-radius:12px}
  .keySurface{transform:perspective(710px) rotateY(10deg) rotateX(3deg) translateZ(-6px);transform-origin:42% 50%}
  @media(hover:hover) and (prefers-reduced-motion:no-preference){
-  :root[data-motion=show] .keyFace{animation:driftKey 4.8s ease-in-out var(--phase) infinite}
-  :root[data-motion=show].rest .keyFace{animation-play-state:paused}
   :root:not([data-motion=off]) nav button:focus-visible .keySurface{transform:perspective(710px) translate3d(3px,-3px,7px) rotateY(3deg);border-color:#c5e1fbaf;box-shadow:inset 0 1px #fff4,inset 0 -1px 1px #0e223b6e,0 3px #17283e,0 4px #75879e,1px 12px 17px -3px #000b,0 0 18px #76baff29}
   :root:not([data-motion=off]) nav button:focus-visible .keySurface:before{animation:wakeLight .74s var(--easeLight) both}
  }
 }
-@keyframes driftKey{0%,100%{transform:translateY(.85px)}50%{transform:translateY(-.85px)}}
 @keyframes wakeLight{0%{opacity:0;transform:translateX(-100%)}26%,66%{opacity:.9}100%{opacity:0;transform:translateX(100%)}}
 :root[data-theme] body aside nav button:active .keySurface{transform:translateY(2px);transition-duration:65ms;box-shadow:inset 1px 2px 4px #0008,0 1px #586777}
 @media(max-width:830px){
@@ -675,7 +673,8 @@ html:root[data-theme]{min-height:100%;min-height:100vh;background-repeat:no-repe
 :root[data-theme] body .workRow .whoWhen strong{color:var(--ink)}
 :root[data-theme] body .workRow .whoWhen>span:last-child strong{color:var(--steel)}
 @media(max-width:360px){.keySurface>span{font-size:9.6px}}
-}@media screen{
+}
+@media screen{
 :root body #app select.modelOnly{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;min-width:0!important;padding:0!important;clip-path:inset(50%);pointer-events:none;opacity:0}
 :root body #app button.switcher,.workField button,.switchList button{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:9px 13px;text-align:left;border:1px solid var(--sheetEdge);background:var(--paper);color:inherit;box-shadow:var(--tool);font-weight:700;font-size:16px;min-width:0}
 :root body #app #switch-role{margin-top:7px;width:100%;border-color:#506079;color:#f5f8ff;background:linear-gradient(150deg,#33465c,#1c2837)}
@@ -754,7 +753,7 @@ html:root[data-theme]{min-height:100%;min-height:100vh;background-repeat:no-repe
 :root[data-theme] body .drafting .slab path{animation:none;stroke-dasharray:none}
 @media(prefers-reduced-motion:no-preference){
  :root[data-motion=show] main .drafting .walls{animation:none}
- :root[data-motion=show] main .drafting :is(.slab,.measure,.base){animation:buildLoop 4.8s cubic-bezier(.27,.69,.32,1) infinite both;animation-play-state:paused;transform-box:fill-box;transform-origin:center}
+ :root[data-motion=show] main .drafting :is(.slab,.measure,.base){animation:buildLoop 1.58s cubic-bezier(.27,.69,.32,1) backwards;animation-play-state:paused;transform-box:fill-box;transform-origin:center}
  :root[data-motion=show] main .drafting .slab{animation-name:wallFit}
  .drafting .outer{--x:-12px;--y:-14px}
  :root[data-motion=show] main .drafting .inner{--x:18px;--y:-18px;animation-delay:.27s}
@@ -764,9 +763,9 @@ html:root[data-theme]{min-height:100%;min-height:100vh;background-repeat:no-repe
  :root[data-motion=show]:not(.rest) main .drafting.lit :is(.slab,.measure,.base){animation-play-state:running}
  :root[data-motion=show] body main .drafting.testPause :is(.slab,.measure,.base){animation-play-state:paused!important}
 }
-@keyframes wallFit{0%,100%{opacity:.13;transform:translate(var(--x),var(--y))}32%,62%{opacity:1;transform:none}}
-@keyframes floorFit{0%,100%{opacity:.6;transform:translateY(7px)}20%,82%{opacity:1;transform:none}}
-@keyframes measureFit{0%,30%,88%,100%{opacity:.08;transform:translateY(-5px)}44%,68%{opacity:1;transform:none}}
+@keyframes wallFit{0%{opacity:.13;transform:translate(var(--x),var(--y))}78%,100%{opacity:1;transform:none}}
+@keyframes floorFit{0%{opacity:.6;transform:translateY(7px)}48%,100%{opacity:1;transform:none}}
+@keyframes measureFit{0%,53%{opacity:.08;transform:translateY(-5px)}100%{opacity:1;transform:none}}
 @media(max-width:360px){:root body aside{grid-template-columns:minmax(0,1fr) 58px 98px}:root body #app #switch-role{width:98px;font-size:12px;padding-inline:5px}:root body aside .brand{font-size:11px}}
 @media(max-width:830px){:root body main .hero>div{max-width:54%}:root body main .hero .drafting{width:46%}}
 :root[data-theme] body dialog .dateGrid button[data-iso]:not([aria-pressed=true]){box-shadow:none;background-color:transparent;background-image:none}
@@ -1125,13 +1124,103 @@ html:root[data-theme]{min-height:100%;min-height:100vh;background-repeat:no-repe
 @media (max-width:540px){:root body #app main .stats.largeMoney{grid-template-columns:minmax(0,1fr);gap:10px}:root body #app main .stats.largeMoney>div{padding-inline:0;border:none}:root body #app main .stats.largeMoney b{font-size:clamp(16px,8cqw,24px)}}
 @media (min-width:831px){:root body #app #switch-site{max-width:min(40vw,425px)}}
 [hidden].roleDock{display:none!important}.startHere{margin:12vh auto!important;max-width:480px;padding:22px;display:block}.startHere p{line-height:1.55}
-.sectionEtch{display:flex;align-items:center;gap:8px;order:2;margin-left:auto;max-width:100%;font-size:14px;line-height:1.35;min-width:0}
-.sectionEtch svg{flex:none;width:72px;color:#285d8a}.sectionEtch small{font-size:12px;display:block}.sectionEtch b{font-weight:770}
-:root[data-theme=night] .sectionEtch svg{color:#a6dafa}
-:root[data-motion=show] .sectionEtch .etch{stroke-dasharray:840;animation:drawEtching .86s cubic-bezier(.15,.55,.16,1) both}
-@keyframes drawEtching{from{stroke-dashoffset:840}to{stroke-dashoffset:0}}
-@media (max-width:1080px){:root body main .heading:has(.sectionEtch){flex-wrap:wrap}.sectionEtch{flex-basis:100%;margin:2px 0;gap:9px}.sectionEtch svg{width:53px}.sectionEtch small,.sectionEtch b{display:inline;font-size:13px}.sectionEtch small:before{content:' · '}}
-@media (prefers-reduced-motion:reduce){.sectionEtch .etch{animation:none!important}}
+/* Keep the title, scoped totals and drawing together. No bitmap, filter or canvas. */
+@media screen {
+ :root body #app main .heading.folio{
+  --wash:#448dc620;display:grid;grid-template-columns:clamp(178px,16vw,248px) minmax(0,1fr) auto;
+  align-items:center;gap:10px 20px;margin:12px 0 18px;padding:0 4px;
+  background:radial-gradient(ellipse 240px 105% at 120px 53%,var(--wash),transparent);
+  border-radius:18px;
+ }
+ :root[data-theme=night] #app main .heading.folio{--wash:#4d94bf2e}
+ .folioArt{
+  width:100%;display:block;pointer-events:none;overflow:hidden;
+  color:#23557b;--axis:#397ca1;--light:#fff;--dark:#183b57;
+  --top:#f9fcff;--mid:#a6d1f0;--side:#669ed0;--tile:#147366;--aqua:#a0fbe2;
+  --gold:#ffcc72;--brass:#b26a21;
+ }
+ :root[data-theme=night] .folioArt{
+  color:#bbdff7;--axis:#70aacf;--top:#39719e;--mid:#24517c;--side:#142e49;
+  --tile:#1a675f;--aqua:#83edd6;--gold:#ffda90;--brass:#b27a39;
+ }
+ .folioArt .inkLine{stroke:var(--gold)}
+ .folioCopy{display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px;min-width:0}
+ .sectionEtch{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;flex:1 0 100%;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+ .sectionEtch small{font-size:14px}
+ .sectionEtch b{font-weight:760}
+ .folio>.actions{justify-content:flex-end}
+ :root body #app main .folio>#switch-person{max-width:min(28vw,360px)}
+ @media(min-width:831px) and (max-width:1230px){
+  :root body #app main .heading.folio{grid-template-columns:clamp(156px,17vw,194px) minmax(0,1fr) auto;column-gap:14px}
+  :root body #app main .folio>.actions{grid-column:1/-1;justify-content:flex-start}
+  .sectionEtch{font-size:14px}
+ }
+ @media(max-width:830px){
+  :root body #app main .heading.folio{
+   grid-template-columns:minmax(0,1fr) min(41%,204px);gap:10px 4px;
+   background:radial-gradient(ellipse min(55%,215px) 78% at 85% 42%,var(--wash),transparent);
+   margin:8px 0 14px;padding:0;
+  }
+  .folioArt{grid-row:1;grid-column:2}
+  .folioCopy{grid-row:1;grid-column:1;gap:5px 8px}
+  .sectionEtch{gap:2px 16px}
+  .sectionEtch b,.sectionEtch small{font-size:clamp(12px,3.4vw,14px)}
+  :root body #app main .folio>:not(.folioArt,.folioCopy){grid-column:1/-1;max-width:100%;justify-self:start}
+  :root body #app main .folio>#switch-person{max-width:100%}
+  :root body #app main .folio .actions{justify-content:flex-start}
+  :root body #app main .folio .folioCopy h1{font-size:clamp(20px,5.4vw,25px);line-height:1.15}
+  :root body #app main .folio .folioCopy [data-a=back]{min-width:44px;font-size:0;padding:0;margin:0}
+  .folio [data-a=back]::after{content:'';display:inline-block;width:10px;height:10px;transform:rotate(45deg);border:solid currentColor;border-width:0 0 2px 2px;margin-left:5px}
+ }
+ @media(max-width:360px){
+  :root body #app main .heading.folio{grid-template-columns:minmax(0,1fr) 39%}
+  :root body #app main .folio .folioCopy h1{font-size:19px}
+ }
+}
+/* Animation always ends on the assembled object. Only the drawing moves. */
+@keyframes partFit{
+ 0%{transform:translate(var(--startX),var(--startY));opacity:0}
+ 68%{opacity:1}
+ 100%{transform:translate(0,0);opacity:1}
+}
+@keyframes pencilLine{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes sweepHand{from{transform:rotate(-185deg)}to{transform:rotate(0)}}
+@media screen and (prefers-reduced-motion:no-preference){
+ :root[data-motion=show] .folioArt.inFrame .fitPart{animation:partFit .78s var(--delay) cubic-bezier(.2,.76,.23,1) backwards}
+ :root[data-motion=show] .folioArt.inFrame .inkLine{stroke-dasharray:1;animation:pencilLine .74s .82s ease-out backwards}
+ :root[data-motion=show] .folioArt.watchArt:not(.inFrame) :is(.fitPart,.inkLine){opacity:0}
+ :root[data-motion=show] .folioArt.inFrame .clockSweep{animation:sweepHand 1.12s .55s var(--ease) backwards}
+ :root[data-motion=show].rest main .observeArt *{animation-play-state:paused!important}
+}
+@media screen{
+ /* Keep a stage attached to its object, not floating above the title like an action. */
+ .leadName{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-block:2px 6px}
+ .leadName h3{margin:0;min-width:0;overflow-wrap:anywhere}
+ :root body main [data-lead]>.grow{min-width:min(100%,265px);overflow-wrap:anywhere}
+ .leadStage{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;
+  color:var(--steel);background:color-mix(in srgb,currentColor 11%,transparent);
+  font-size:13px;font-weight:720;line-height:1.4;
+ }
+ .leadStage[data-step="1"]{color:#815114}
+ :root[data-theme=night] .leadStage[data-step="1"]{color:#ffd494}
+ .leadStage[data-step="2"]{color:var(--iris)}
+ .leadStage[data-step="3"]{color:#106452}
+ :root[data-theme=night] .leadStage[data-step="3"]{color:#8be3ca}
+ .leadStage svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+ /* Match the ring to the moving visible key rather than its stationary hit box. */
+ :root body #app aside nav button:is([data-help-current],:focus-visible){outline:none}
+ :root body #app aside nav button:is([data-help-current],:focus-visible) .keySurface{
+  outline:2px solid #ffda95;outline-offset:2px;
+ }
+ :root body :where(main,dialog) :is(b,strong,small,span:not(.tag,.leadStage),h2,h3,summary,[data-key],.entry>div,.list>div,.stats>div,.dbStrip):is([data-help-current],:focus-visible){
+  border-radius:7px;outline-offset:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone;
+ }
+ :root body :is(main,dialog) :is([data-help-current],:focus-visible):not(button,input,select,textarea,a,summary,[data-dial],.dial,.tag,.leadStage,[role=switch],.formChoice,.choiceButton){
+  border-radius:7px;
+ }
+ :root body :is(main,dialog) :is(.workRow,.payRow,.planRow,[data-a=review],[data-a=close],.recordLink,a[href]){border-radius:9px}
+}
 /* Financial forms and paper: the latter stays neutral in both themes. */
 :root[data-theme] body dialog[open]:is([data-kind=pair],[data-kind=document]){width:min(858px,96vw);max-width:100%;padding:clamp(12px,2vw,24px);overflow-y:auto;scrollbar-gutter:stable}
 :root[data-theme] body dialog[open][data-kind=pair].choosing{width:min(500px,96vw)}
@@ -1370,7 +1459,128 @@ html:root[data-theme]{min-height:100%;min-height:100vh;background-repeat:no-repe
  :root body [data-report] .grow{min-width:0;overflow-wrap:anywhere}
  :root body button.reviewTarget, :root body [data-report] [data-a=review]{min-width:0;height:auto;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 }
-@media(min-width:831px){#app main .heading [data-a=back]{display:none!important}}</style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;overflow:hidden;pointer-events:none">
+@media(min-width:831px){#app main .heading [data-a=back]{display:none!important}}/* Reconciliation: the two arcs start at noon and meet at the unrounded share. */
+.reconcile {
+  --mint:#15866f; --mintDeep:#086359;
+  --amber:#c67412; --amberDeep:#a24f0b;
+}
+[data-theme=night] .reconcile {
+  --mint:#88ead0; --mintDeep:#39b59c;
+  --amber:#ffd28a; --amberDeep:#e79642;
+}
+.reconcile .balanceBody {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
+  gap:14px 36px; margin-top:10px;
+}
+.reconcile .dial {
+  width:min(100%,218px); margin:0; border-radius:50%; container-type:inline-size;
+}
+.reconcile .dial svg { filter:none }
+#app .reconcile .dial circle { stroke-width:inherit; stroke-opacity:1 }
+#app .reconcile .dial .arc { stroke:url(#balancePaid) }
+.reconcile .balanceDue { stroke:url(#balanceDue) }
+.reconcile .dial b {
+  display:block; font-size:18cqw; line-height:1.12; letter-spacing:-.045em;
+  font-weight:800; white-space:nowrap;
+}
+.reconcile .dial small { margin-top:4px; font-size:15px; font-weight:600 }
+.reconcile .balanceFigures { flex:1 1 230px; min-width:0; max-width:370px }
+.balanceFigures dl { margin:0 0 10px }
+.balanceFigures dl>div {
+  display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 10px;
+  padding:7px 0; border-radius:6px;
+}
+.balanceFigures dt { color:var(--m); font-size:16px; font-weight:600 }
+.balanceFigures dt::before {
+  content:""; display:inline-block; width:11px; height:11px; border-radius:50%;
+  margin-right:9px; background:var(--mint);
+}
+.balanceFigures [data-metric=due] dt::before { background:var(--amber) }
+.balanceFigures dd {
+  margin:0 0 0 auto; max-width:100%; text-align:right;
+  font-variant-numeric:tabular-nums; font-size:20px; line-height:1.35;
+  font-weight:800; letter-spacing:-.02em; color:var(--cash);
+}
+.balanceFigures [data-metric=due] dd { color:var(--debt) }
+.balanceFigures dd.balanceZero { color:var(--m) }
+.balanceFigures .balanceCount {
+  display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 12px;
+  border-top:1px solid var(--l); padding-top:14px; font-size:15px; color:var(--m);
+}
+.balanceCount b { margin-left:auto; white-space:nowrap; font-size:18px; color:var(--ink) }
+.reconcile .empty { line-height:1.55; padding:18px 0 8px; text-wrap:pretty }
+.reconcile .empty b { display:block; margin-bottom:6px; color:var(--ink); font-size:18px }
+
+@media screen and (prefers-reduced-motion:no-preference) {
+  :root[data-motion=show] .observeArt.inFrame.dial svg>g>circle {
+    animation:balanceTrace .8s cubic-bezier(.25,.7,.25,1);
+  }
+  :root[data-motion=show] .observeArt.inFrame .balanceJoin {
+    animation:balanceMeet .18s ease-out .62s backwards;
+  }
+  @keyframes balanceTrace { from { stroke-dasharray:0 100 } }
+  @keyframes balanceMeet { from { opacity:0 } }
+}
+@media (forced-colors:active) {
+  .reconcile .dial svg { forced-color-adjust:none; --surface:Canvas; --ink:CanvasText }
+  #app .reconcile .dial .arc { stroke:CanvasText }
+  .reconcile .balanceDue { stroke:Highlight }
+  .balanceFigures dt::before { forced-color-adjust:none; background:CanvasText }
+  .balanceFigures [data-metric=due] dt::before { background:Highlight }
+}
+@media screen and (max-width:830px) {
+  /* Distribute the two gaps, not the widths of the brand and role. */
+  :root body #app aside {
+    display:flex; flex-wrap:nowrap; justify-content:space-between; gap:8px;
+  }
+  /* Keep the round track inside a more forgiving transparent tap target. */
+  #app aside #theme { border-radius:10px }
+  #app aside .roleDock { flex:none; min-width:98px; max-width:34% }
+  :root body #app aside #switch-role { min-height:44px; width:100% }
+
+  /* The label, preferences and optional help key share a 44px row. */
+  :root #app main>header { --tools-top:6px; padding-top:var(--tools-top) }
+  :root #app main>header .row:first-child { padding-top:0 }
+  :root #app main>header .row button.mobile[data-a=prefs],
+  :root[data-theme] #app main>header #explain { top:var(--tools-top) }
+  :root #app main>header .row button.mobile[data-a=prefs] {
+    align-items:center; justify-content:center; min-width:67px; padding-block:0;
+  }
+}
+
+@media screen and (prefers-reduced-motion:no-preference) {
+  :root:not([data-motion=off]) #app nav .routeMove[aria-current=page] .keyFace {
+    animation:helmSeat .2s var(--close);
+  }
+  :root:not([data-motion=off]) #app nav .routeMove[aria-current=page] svg {
+    animation:helmIcon .24s var(--close);
+  }
+  @keyframes helmSeat {
+    from { opacity:.75; transform:translateY(2px) }
+    to { opacity:1; transform:none }
+  }
+  @keyframes helmIcon {
+    from { transform:scale(.8) }
+    55% { transform:scale(1.12) }
+    to { transform:none }
+  }
+}
+
+@media screen and (min-width:831px) {
+  nav .keySurface {
+    transform:none;
+    transition:transform .18s var(--close),border-color .18s,box-shadow .18s var(--close);
+  }
+  :root:not([data-motion=off]) nav button:focus-visible .keySurface { transform:translateY(-3px) }
+}
+
+@media screen and (min-width:831px) and (hover:hover) and (prefers-reduced-motion:no-preference) {
+  :root:not([data-motion=off]):not([data-help-choosing]) nav button:hover:not(:active) .keySurface {
+    transform:translateY(-3px); border-color:#c5e1fbaf;
+    box-shadow:inset 0 1px #fff4,inset 0 -1px 1px #0e223b6e,0 3px #17283e,0 4px #75879e,1px 12px 17px -3px #000b,0 0 18px #76baff29;
+  }
+}
+</style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;overflow:hidden;pointer-events:none">
  <defs>
   <path id="rbBody" fill-rule="evenodd" d="M13 3H44C63 3 75 13.8 75 31.7C75 49.2 62.5 61 44 61H29V68H60V80H29V99H13V80H3V68H13V61H3V47H13ZM29 18V47H43C53.6 47 59 41.1 59 32C59 23.3 53 18 43 18Z"/>
   <g id="rbMetal" stroke-linejoin="round">
@@ -1579,7 +1789,7 @@ html:root[data-theme]{min-height:100%;min-height:100vh;background-repeat:no-repe
    See the License for the specific language governing permissions and
    limitations under the License.
  --><script>"use strict";const CRM_VERSION='1.0.1';
-const CRM_RELEASE='RC3';
+const CRM_RELEASE='RC4';
 // Only integer counts use this helper; monetary amounts and unit labels keep their own format.
 const endings={leadAcc:['заявку','заявки','заявок'],lead:['заявка','заявки','заявок'],work:['работа','работы','работ'],site:['объект','объекта','объектов'],estimate:['смета','сметы','смет'],event:['событие','события','событий'],report:['отчёт','отчёта','отчётов'],row:['строка','строки','строк'],col:['столбец','столбца','столбцов'],position:['позиция','позиции','позиций']};
 function words(n,k){const v=Math.abs(n)%100,d=v%10;return n+' '+endings[k][v>=11&&v<=14?2:d===1?0:d>1&&d<5?1:2]}
@@ -2229,11 +2439,49 @@ function openReturns(){
 }
 function reports(){return openReturns()+`<section class="box"><h2>${field?'Мои отчёты':'Отчёты бригады'}</h2>${reportRows(false)||empty('Отчётов пока нет')}</section>`}
 function reconcile(){
- const ratio=st.billed?st.paid/st.billed:0,open=project.bills.filter(b=>amt(b)>0).length;
- return `<section class="box reconcile">${infoHeading('money','Сверка счетов',st.billed?`Получено ${rub(st.paid)} из ${rub(st.billed)} по выставленным счетам. Осталось получить ${rub(st.due)}. Работы без счёта в этот расчёт не входят.`:'Процент появится, когда вы выставите первый счёт. Он покажет долю уже полученных денег.')}${st.billed?`<div class="dial" tabindex="0" data-guide="Доля поступлений от суммы выставленных счетов. Суммы без счёта в расчёт не входят."><svg viewBox="0 0 200 200" fill="none" aria-hidden="true"><circle cx="100" cy="100" r="91" pathLength="100" stroke="currentColor" stroke-opacity=".42" stroke-width="6" stroke-dasharray=".17 1.83"/><circle cx="100" cy="100" r="78" stroke="currentColor" stroke-opacity=".15" stroke-width="13"/><circle class="arc" cx="100" cy="100" r="78" pathLength="100" stroke-width="12" stroke-dasharray="${100*ratio} 100" transform="rotate(-90 100 100)"/></svg><div><b>${percent(ratio)}</b><small>оплачено</small></div></div>${kv('Не оплачены полностью',open+' из '+project.bills.length)}${kv('К получению',booked(st.due,'warn'))}<small>${open?'Остаток по выставленным счетам. Работы без счёта сюда не входят.':'Все выставленные счета оплачены.'}</small>`:empty('Здесь появится доля оплаты после выставления первого счёта.')}</section>`
+ const heading=infoHeading('money','Сверка счетов',st.billed?`Выставлено на ${rub(st.billed)}. Доля оплаты считается по сумме, а не по числу счетов. Работы без счёта в расчёт не входят.`:'Принятые работы попадут в расчёт, когда вы выставите по ним счёт.');
+ if(!st.billed)return `<section class="box reconcile">${heading}${empty('<b>Счетов пока нет</b>После выставления первого счёта здесь появятся доля оплаты и остаток.')}</section>`;
+ const ratio=st.paid/st.billed,label=percent(ratio),open=project.bills.filter(b=>amt(b)>0).length;
+ // Narrow the two cuts for very small shares so they never consume a segment.
+ const cut=Math.min(2.5,Math.min(ratio,1-ratio)*150);
+ const row=(key,name,value)=>`<div data-metric="${key}" tabindex="0"><dt data-money-label>${name}</dt> <dd data-money${value?'':' class="balanceZero"'}>${totalRub(value)}</dd></div>`;
+ return `<section class="box reconcile">${heading}
+  <div class="balanceBody">
+   <div class="dial observeArt" tabindex="0" role="img" aria-label="Оплачено ${label.replace('&lt;','менее ').replace('&gt;','более ')} от суммы выставленных счетов" data-guide="Доля поступлений от суммы выставленных счетов. Работы без счёта в расчёт не входят.">
+    <svg viewBox="0 0 200 200" fill="none" aria-hidden="true">
+     <defs>
+      <linearGradient id="balancePaid"><stop stop-color="var(--mintDeep)"/><stop offset="1" stop-color="var(--mint)"/></linearGradient>
+      <linearGradient id="balanceDue"><stop stop-color="var(--amberDeep)"/><stop offset="1" stop-color="var(--amber)"/></linearGradient>
+     </defs>
+     <g transform="translate(100 100) rotate(-90)" stroke-width="22">
+      <circle class="arc" r="84" pathLength="100" stroke-dasharray="${100*ratio} 100"/>
+      <circle class="balanceDue" r="84" pathLength="100" stroke-dasharray="${100*(1-ratio)} 100" transform="scale(1 -1)"/>
+      ${cut?`<g stroke="var(--surface)" stroke-width="${cut}">
+       <path d="M72 0H96"/>
+       <g class="balanceJoin" transform="rotate(${360*ratio})"><path d="M72 0H96"/><circle cx="84" r="${cut*1.8}" fill="var(--ink)"/></g>
+      </g>`:''}
+     </g>
+    </svg>
+    <div aria-hidden="true" data-money-label><b>${label}</b><small>оплачено</small></div>
+   </div>
+   <div class="balanceFigures">
+    <dl>${row('paid','Получено',st.paid)}${row('due','Осталось',st.due)}</dl>
+    <div class="balanceCount" tabindex="0" data-guide="${open?'Счета без оплаты или с частичной оплатой из всех выставленных по объекту.':'Все выставленные счета оплачены.'}">Счета с остатком <b>${open} из ${project.bills.length}</b></div>
+   </div>
+  </div>
+ </section>`;
 }
 function money(){return metrics()+operationList(true)+`<div class="finLayout"><div>${pendingBills()}<section class="box"><h2 data-money>Акты и счета · ${rub(st.billed)}</h2>${project.bills.map((b,j)=>{return `<div class="entry" data-bill="${j}"><div class="grow"><b>№ ${b.no} · ${billName(b)}</b><small data-money>${dt(b.date)} · ${b.paper.rows.length===1?vol(b.paper.rows[0].qty,b.paper.rows[0]):words(b.paper.rows.length,'position')} · ${rub(b.amount)}</small><small class="paperStatus">${paperStateText(b)}</small>${invoiceSplit(b)}${paymentProgress(b,j)}</div><div class="actions">${btn('doc','Счёт',j)}${btn('act','Акт',j)}${amt(b)?pendingFor(b.no)?'<strong>Нужна сверка</strong>':btn('pay',b.payments.length?'Новое поступление':'Внести оплату',j,'blue'):''}</div></div>`}).reverse().join('')||empty('Пока нет документов')}</section></div>${reconcile()}</div>`}
-function clients(){return `<section class="box"><div class="between"><h2>Заявки компании</h2>${btn('lead','+ Заявка','','blue')}</div>${moveReceipt()}${(s.leads||[]).map((v,j)=>`<div class="entry" data-lead="${j}"><div class="grow">${tag(['Новая','Замер','Согласование','В работе'][v.status],v.status===3?'':'info')}<h3>${esc(v.name)}</h3><small>Заказчик: ${esc(v.client)} · ${esc(v.contact)}</small>${v.src?`<small>${[v.src,v.id,v.stage,v.manager,v.budget?'Бюджет: '+v.budget:''].filter(Boolean).map(esc).join(' · ')}</small>`:''}</div><div class="actions">${btn('leadInfo','Подробности',j)}${v.status<2?btn('next',v.status?'На согласование':'На замер',j):''}${v.status===3?btn('openSite','Открыть объект',v.site):btn('convert','Создать объект',j,'blue')}</div></div>`).join('')||empty('Добавьте заявку')}</section>`}
+function leadStage(status){
+ const [name,icon]=[
+  ['Новая','M4 12h16m-8-8v16'],
+  ['Замер','M2 15 15 2l7 7L9 22ZM7 10l3 3m0-6 2 2m1-5 3 3M4 13l2 2'],
+  ['Согласование','M5 3h14v14H9l-4 4ZM9 10h6M9 7h4'],
+  ['В работе','M3 10 12 3l9 7v11H3ZM9 21v-8h6v8']
+ ][status];
+ return `<span class="leadStage" data-step="${status}" data-guide="Текущий этап заявки: ${name}."><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icon}"/></svg>${name}</span>`;
+}
+function clients(){return `<section class="box"><div class="between"><h2>Заявки компании</h2>${btn('lead','+ Заявка','','blue')}</div>${moveReceipt()}${(s.leads||[]).map((v,j)=>`<div class="entry" data-lead="${j}"><div class="grow"><div class="leadName"><h3>${esc(v.name)}</h3>${leadStage(v.status)}</div><small>Заказчик: ${esc(v.client)} · ${esc(v.contact)}</small>${v.src?`<small>${[v.src,v.id,v.stage,v.manager,v.budget?'Бюджет: '+v.budget:''].filter(Boolean).map(esc).join(' · ')}</small>`:''}</div><div class="actions">${btn('leadInfo','Подробности',j)}${v.status<2?btn('next',v.status?'На согласование':'На замер',j):''}${v.status===3?btn('openSite','Открыть объект',v.site):btn('convert','Создать объект',j,'blue')}</div></div>`).join('')||empty('Добавьте заявку')}</section>`}
 function volumeStatus(){
  const open=project.lines.filter((l,j)=>info(project,j).accepted<l.qty).length;
  return !project.lines.length?'Нет работ':open?'Не завершено · '+words(open,'work'):'Все объёмы приняты';
@@ -2275,8 +2523,8 @@ function decisionNote(r,j,l,breakdown,areaFlags=returnAreaFlags(project)){
  ${lot.legacy?'<small>Остаток приблизительный, в старой записи нет точной связи.</small>':''}</span>`;
 }
 function databaseStrip(){
- if(!cabinetOnline)return '<small class="dbStrip">Демо · учебные данные · CRM '+CRM_VERSION+'</small>';
- return `<div class="dbStrip" role="status">Локальная база · CRM ${CRM_VERSION} · ${esc(cabinet.dbId)} · ${cabinet.readOnly?esc(cabinet.warning):'проверена · версия данных '+revision}${cabinet.copyProblem?' · '+esc(cabinet.copyProblem):''}</div>`;
+ if(!cabinetOnline)return `<small class="dbStrip">Демо · учебные данные · CRM ${CRM_VERSION} ${CRM_RELEASE}</small>`;
+ return `<div class="dbStrip" role="status">Локальная база · CRM ${CRM_VERSION} ${CRM_RELEASE} · ${esc(cabinet.dbId)} · ${cabinet.readOnly?esc(cabinet.warning):'проверена · версия данных '+revision}${cabinet.copyProblem?' · '+esc(cabinet.copyProblem):''}</div>`;
 }
 function copyLabel(){
  const b=cabinet.backup;
@@ -3021,14 +3269,15 @@ function helpObstacles(anchor,area,panel){
  }
  const scope=panel||$('#app')||document;
  const values=helpMoneyElements(scope);
- for(const el of scope.querySelectorAll('input,textarea,.formChoice'))values.add(el);
+ for(const el of scope.querySelectorAll('input,textarea,.formChoice,.sectionEtch b,.sectionEtch small,.balanceCount'))values.add(el);
+ if(helpSource==='tap')for(const el of scope.querySelectorAll('#explain,[data-a=close]'))values.add(el);
  for(const el of values){
   if(anchor.contains(el)||el.contains(anchor)||el.closest('[hidden]'))continue;
   const bounds=el.getBoundingClientRect();
   if(bounds.bottom<=area.top||bounds.top>=area.bottom||bounds.right<=area.left||bounds.left>=area.right)continue;
   const style=getComputedStyle(el);if(style.display==='none'||style.visibility==='hidden')continue;
-  const soft=el.matches('input,textarea,.formChoice')||el.hasAttribute('data-money-label');
-  const glyphs=el.matches('input,textarea,.formChoice')?[el.getBoundingClientRect()]:helpMoneyRects(el);
+  const soft=el.matches('input,textarea,.formChoice,.sectionEtch b,.sectionEtch small:not([data-money]),.balanceCount')||el.hasAttribute('data-money-label');
+  const glyphs=el.matches('input,textarea,.formChoice,#explain,[data-a=close]')?[bounds]:helpMoneyRects(el);
   const clipped=helpClip(el,area);
   for(const glyph of glyphs){
    const r={left:Math.max(glyph.left,clipped.left),right:Math.min(glyph.right,clipped.right),top:Math.max(glyph.top,clipped.top),bottom:Math.min(glyph.bottom,clipped.bottom)};
@@ -3248,7 +3497,11 @@ window.addEventListener('mousedown',e=>{
 },true);
 window.addEventListener('click',e=>{
  if(e.target.closest('#explain')){helpStop(e);helpMode(!inspecting);return}
- if(bubble.contains(e.target))return;
+ if(bubble.contains(e.target)){
+  // A tap on an explanation dismisses it, not the action underneath it.
+  if(helpSource==='tap'){helpStop(e);hideHelp()}
+  return;
+ }
  const n=helpTarget(e.target);
  if(helpPress||helpGhost&&performance.now()-helpGhost.time<790&&n===helpGhost.n){
   helpStop(e);return;
@@ -4268,31 +4521,146 @@ function createPair(id){
  }catch(e){fail(e)}};
 }
 
-// Isometric section marks: the figures are scoped to the current object and role.
+// One drawing per view. Geometry is decorative; all figures stay in real HTML.
+function drawingParts(key){
+ const layer=(delay,x,y,svg)=>`<g class="fitPart" style="--delay:${delay}ms;--startX:${x}px;--startY:${y}px">${svg}</g>`;
+ const draw=d=>`<path class="inkLine" pathLength="1" d="${d}"/>`;
+ const sheet=(y,face)=>`<path transform="translate(0 ${y})" fill="${face}" d="M24 75 136 19 218 60 106 116Z"/>`;
+ switch(key){
+ case 'lines': // Three tracing sheets, a floor plan, a rule and a carpenter's pencil.
+  return layer(0,-12,12,sheet(14,'var(--side)')+sheet(8,'var(--mid)'))+
+   layer(165,16,-20,sheet(2,'url(#folioTop)')+`
+    <path stroke="var(--axis)" stroke-width="1" d="M34 77 136 26 208 62 106 113Z M89 104 191 53"/>
+    <path fill="var(--side)" d="M54 75 135 35 179 57 98 97Z"/>
+    <path stroke-width="2.5" d="M54 75 135 35 179 57 144 74m-11 6-35 17-44-22m45-22 26 13m9 5 6 3m-59-12 43 22m16-21 17-8-13-7"/>
+    <path stroke="var(--aqua)" d="M123 88 143 78M99 87 112 80 87 68 73 75Z M71 60l-9-5m36-8-9-5m41-10-9-5M62 59l63-32"/>
+    <path fill="var(--aqua)" stroke="none" d="M154 79l30-15 5 2-30 15Zm-47 24 13-6 4 2-13 6Z"/>`)+
+   layer(430,32,-16,`<path fill="var(--brass)" stroke="var(--gold)" d="M115 126 222 73 233 78 126 132Z"/>
+    <path stroke="var(--dark)" stroke-width="1.5" d="${Array.from({length:17},(_,i)=>`M${122+i*6} ${123-i*3}l${i%4?'3 1.5':'6 3'}`).join('')}"/>`)+
+   layer(620,-24,-12,`<g transform="translate(17 53) rotate(-24)">
+    <path fill="var(--gold)" stroke="var(--brass)" d="M0 0 14-5H93V5H14Z"/>
+    <path stroke="var(--brass)" stroke-width="3" d="M15 3H93"/><path d="M0 0 14-5V5Z" fill="var(--light)"/>
+    <path d="M2 0H6" stroke="var(--dark)"/><path d="M87-5v10M91-5v10"/></g>`)+
+   draw('M14 85 106 131M12 80v9m94 37v9');
+ case 'reports': // Tiled area in section; a level settles across its front edge.
+  return layer(0,0,14,`<path fill="var(--side)" d="M22 81 121 32 221 82V92L122 142 22 91Z"/>
+   <path fill="url(#folioTop)" d="M22 81 121 32 221 82 122 132Z"/><path d="M122 132v10"/>`)+
+   layer(120,-18,-18,`<path fill="var(--mid)" d="M22 81V38L85 7v43Z"/>
+    <path fill="var(--side)" d="M29 71V42l47-23v29Z"/><path d="M52 31v29M30 56l45-22M85 7l6 3v43l-6-3"/>`)+
+   layer(240,18,-16,`<path fill="var(--side)" d="M121 32V5l100 50v27Z"/><path d="M121 19l100 50M146 18v26m25-14v27m25-14v27"/>`)+
+   [0,1,2].map(i=>layer(330+i*140,9,-22,`<g transform="translate(${i*24} ${i*12})">
+    <path stroke="var(--aqua)" fill="var(--tile)" d="M41 81 115 44l21 10-74 37Z"/>
+    <path stroke="var(--aqua)" d="m65 69 21 10m4-23 21 11"/></g>`)).join('')+
+   layer(760,30,-26,`<g transform="matrix(1 -.5 0 1 142 112)">
+    <path stroke="var(--gold)" fill="var(--brass)" d="M0 0H89V14H0Z"/><path fill="var(--gold)" stroke="var(--gold)" d="M0 0l-6-5h89l6 5Z"/>
+    <rect x="30" y="2" width="29" height="10" rx="4" fill="var(--dark)"/><path d="M39 4v6m12-6v6"/><circle cx="45" cy="7" r="3" fill="var(--aqua)"/>
+    <path d="M9 4v5m70-5v5" stroke="var(--dark)"/></g>`)+draw('M13 94 104 140M13 89v9m91 37v9');
+ case 'money': { // Invoice, embossed currency mark and two stacks of tokens.
+  const coin=(x,y)=>`<g transform="translate(${x} ${y})" stroke="var(--gold)">
+   <path fill="var(--brass)" d="M-24 0v6a24 11 0 0 0 48 0V0Z"/>
+   <ellipse rx="24" ry="11" fill="var(--gold)"/><ellipse rx="18" ry="7.5" stroke="var(--brass)" stroke-width="1.5"/></g>`;
+  return layer(0,-10,10,sheet(14,'var(--side)')+sheet(9,'var(--mid)'))+
+   layer(140,-24,-14,sheet(3,'url(#folioTop)')+`
+    <g transform="matrix(1 -.5 1 .5 42 79)"><path d="M0 0h90v59H0Z"/>
+    <path stroke-width="3" d="M7 9h35m-35 9h23M7 29h73M7 39h44M7 49h31"/>
+    <path stroke="var(--aqua)" stroke-width="3" d="M59 39h21M59 49h21"/></g>`)+
+   layer(310,-12,-24,`<g transform="translate(81 16)">
+    <path fill="var(--side)" d="M0 22A22 22 0 0 1 22 0h6v44h-6A22 22 0 0 1 0 22Z"/>
+    <circle cx="28" cy="22" r="22" fill="var(--tile)" stroke="var(--aqua)"/>
+    <path stroke="var(--light)" stroke-width="3" d="M23 34V11h9a6 6 0 0 1 0 12H19m0 5h13"/></g>`)+
+   layer(390,0,-22,coin(198,87)+coin(198,79))+
+   layer(565,0,-26,coin(198,71)+coin(198,63))+
+   layer(725,14,-26,coin(161,109)+coin(161,101))+
+   layer(905,0,-32,coin(161,93))+draw('M22 98 104 139 126 128');
+ }
+ case 'history':
+  return layer(0,-10,10,`<path fill="var(--side)" d="M15 85 125 30 211 73V91L101 146 15 103Z"/>
+   <path d="M15 91l86 43 110-55M15 97l86 43 110-55M101 128v18"/>
+   <path fill="url(#folioTop)" d="M15 85 125 30 211 73 101 128Z"/>`)+
+   layer(180,-16,-14,`<g transform="matrix(1 -.5 1 .5 38 78)">
+    <path fill="var(--side)" d="M0 0h90v59H0Z"/><path d="M23 0v59M33 10h46M33 23h39M33 36h46M33 49h25"/>
+    <path stroke="var(--aqua)" stroke-width="3" d="M9 10h5M9 23h5M9 36h5M9 49h5"/></g>
+    <path stroke-width="3" d="${[0,1,2,3,4,5].map(i=>`M${31+i*15} ${85-i*7.5}c1-21-14-21-14-9`).join('')}"/>
+    <path fill="var(--brass)" stroke="var(--gold)" d="M114 120l19-9 29 14-12 1-7 8Z"/>`)+
+   layer(430,24,-15,`<path fill="var(--mid)" d="M184 13h8v79h-8a39.5 39.5 0 0 1 0-79Z"/>
+    <circle cx="193" cy="52" r="40" fill="var(--side)"/><circle cx="193" cy="52" r="35" stroke="var(--aqua)"/>
+    <g transform="translate(193 52)">${Array.from({length:12},(_,i)=>`<path transform="rotate(${i*30})" d="M0 -30v${i%3?3:6}"/>`).join('')}
+    <path stroke-width="4" d="M0 0l-14-9"/><path class="clockSweep" stroke="var(--gold)" stroke-width="3" d="M0 0l16-16"/><circle r="3" fill="var(--gold)"/></g>`);
+ case 'clients': // Folded survey map, lot, house and location pin.
+  return layer(0,0,14,`<path fill="url(#folioTop)" d="M15 92 81 52 123 46 180 13 241 67 174 109 127 113 68 141Z"/>
+    <path fill="var(--side)" d="M81 52l42-6 51 63-47 4Z"/>
+    <path stroke-width="4" d="M39 110l62-35 46-5 58-33M60 66l44 58M148 32l60 55"/>
+    <path d="M53 121l26-14 8 8-26 14M175 88l28-17 9 7-28 17M105 88l36-3m-28 12 36-3"/>`)+
+   layer(160,-9,-12,`<path fill="var(--tile)" stroke="var(--aqua)" d="M25 72 104 33 166 64 88 103Z"/>`)+
+   layer(330,-18,-18,`<path fill="var(--mid)" d="M47 72V39L67 20 88 57V90Z"/>
+    <path fill="var(--side)" d="M88 90V57l57-29v33Z"/><path fill="var(--side)" d="M58 77V56l12 6v20Z"/>
+    <path fill="var(--tile)" d="M98 60l15-8v15l-15 8Zm23-12 15-8v15l-15 8Z"/>`)+
+   layer(535,8,-24,`<path fill="var(--mid)" d="M40 39 67 22 94 59Z"/>
+    <path fill="var(--side)" d="M40 39 67 17 94 59 88 57 67 25 46 42Z"/>
+    <path fill="url(#folioTop)" d="M67 17 123 2 151 30 94 59Z"/><path d="M77 32l56-20M86 46l56-25"/>`)+
+   layer(810,0,-36,`<ellipse cx="193" cy="76" rx="17" ry="8" stroke="var(--gold)"/>
+    <path stroke="var(--gold)" fill="var(--brass)" d="M193 75C187 64 170 48 170 33a23 23 0 1 1 46 0C216 48 199 64 193 75Z"/>
+    <circle cx="193" cy="33" r="10" fill="var(--side)" stroke-width="4" stroke="var(--gold)"/>`);
+ }
+}
+function sceneArt(key){
+ return `<svg class="folioArt observeArt" aria-hidden="true" focusable="false" viewBox="0 -3 256 154" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+   <linearGradient id="folioTop" x2=".85" y2="1"><stop stop-color="var(--top)"/><stop offset="1" stop-color="var(--mid)"/></linearGradient>
+   <pattern id="folioGrid" width="36" height="18" patternUnits="userSpaceOnUse"><path d="M0 0 36 18M0 18 36 0" stroke-width=".8"/></pattern>
+  </defs>
+  <path opacity=".22" fill="url(#folioGrid)" stroke="none" d="M1 67 128 4 255 67V98L151 150H101L1 99Z"/>
+  <path d="M7 26 246 145M8 143 244 25M34 12V124M223 6V123M126 6V148" stroke="var(--axis)" stroke-width="1" stroke-dasharray="3 5" opacity=".6"/>
+  ${drawingParts(key)}</svg>`;
+}
+let frameObserver;
+function watchDrawing(){
+ frameObserver?.disconnect();
+ const drawings=document.querySelectorAll('main .observeArt');
+ if(!drawings.length||typeof IntersectionObserver!=='function')return;
+ // Don't spend the reveal behind a fixed toolbar at either edge of the phone.
+ const bar=innerWidth<=830?document.querySelector('nav')?.getBoundingClientRect():null;
+ const top=bar&&bar.top<innerHeight/2?Math.max(0,bar.bottom):0;
+ const bottom=bar&&!top?Math.max(0,innerHeight-bar.top):0;
+ if(innerHeight-top-bottom<140)return;
+ frameObserver=new IntersectionObserver((entries,observer)=>{
+  for(const entry of entries){
+   if(!entry.target.isConnected||entry.intersectionRatio<.35)continue;
+   entry.target.classList.add('inFrame');
+   observer.unobserve(entry.target);
+  }
+ },{rootMargin:`-${top}px 0px -${bottom}px 0px`,threshold:.35});
+ for(const el of drawings){
+  el.classList.add('watchArt');
+  frameObserver.observe(el);
+ }
+}
 function sectionSummary(){
- if(page==='home')return;
- let title,sub,shape;
+ if(page==='home'){watchDrawing();return}
+ let title,sub;
  const list=field?project.lines.filter(l=>l.who===person):project.lines;
  if(page==='lines'){
   const unassigned=list.filter(l=>/^не назначен$/i.test(l.who)).length;
   title=words(list.length,'position');sub=field?'Назначено вам':unassigned?'Без прораба: '+unassigned:'Сроки и ответственные';
-  shape='M12 30 55 9 99 30 55 52Z M12 36 55 58 99 36M12 42 55 64 99 42M32 29 54 18 77 29 54 40Z M43 24 65 35M45 35 66 24';
  }else if(page==='reports'){
   const rows=project.reports.filter(r=>!field||r.who===person);
   title='На проверке: '+rows.filter(r=>r.a===null).length;
   sub='Принято полностью: '+rows.filter(r=>r.a===r.q).length+' из '+rows.length;
-  shape='M28 52V17L62 5 85 17V52L51 64 28 52 62 40V5M28 17 51 29 85 17M51 29V64M58 43 64 48 78 30';
  }else if(page==='money'){
   title='Открытых счетов: '+project.bills.filter(b=>amt(b)).length;sub='Без счёта: '+rub(st.accepted-st.billed);
-  shape=[0,1,2].map((n)=>{const x=17+n*25,y=36-n*12;return `M${x} ${y}l9 -5 12 6 -9 5Z m0 0V${54-n*2}l12 6V${y+6}m0 ${54-n*2-y}l9 -5V${y+1}`}).join(' ');
  }else if(page==='history'){
   title='Сегодня: '+words(project.history.filter(e=>e.date===day()).length,'event');sub='Всего: '+words(project.history.length,'event');
-  shape='M14 48 40 36 63 47 95 31M13 44 20 48 13 52 6 48Z M40 31 48 35 40 39 32 35Z M63 42 71 46 63 50 55 46Z M95 25 103 29 95 33 87 29Z M40 28V12 M63 39V26 M95 22V6';
  }else if(page==='clients'){
   title='Без объекта: '+s.leads.filter(l=>l.site==null).length;sub='В работе: '+s.leads.filter(l=>l.site!=null).length;
-  shape='M14 23 54 4 96 23 54 43Z M14 23 44 43V55L54 61 65 55V43L96 23M54 43V61M31 23 54 12 78 23 54 34Z';
  }else return;
- const head=document.querySelector('main .heading');head.insertAdjacentHTML('beforeend',`<div class="sectionEtch"><svg viewBox="0 0 110 70" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" aria-hidden="true"><path opacity=".26" d="M1 43 57 70 109 45M1 28 58 55 109 31M20 6V56M89 6V56M56 2V68"/><path class="etch" d="${shape}"/></svg><span><b>${esc(title)}</b><small${page==='money'?' data-money':''}>${esc(sub)}</small></span></div>`);
+ const head=document.querySelector('main .heading'),copy=document.createElement('div');
+ head.classList.add('folio');
+ copy.className='folioCopy';
+ copy.append(...head.querySelectorAll('[data-a=back],h1'));
+ copy.insertAdjacentHTML('beforeend',`<div class="sectionEtch"><b>${esc(title)}</b><small${page==='money'?' data-money':''}>${esc(sub)}</small></div>`);
+ head.prepend(copy);
+ head.insertAdjacentHTML('afterbegin',sceneArt(page));
+ watchDrawing();
 }
 
 // Reserve space for browser-owned controls. No scroll listeners and no duplicate on-page arrow.
