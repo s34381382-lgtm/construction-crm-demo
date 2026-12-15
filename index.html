@@ -1748,6 +1748,33 @@ html:root[data-theme]{min-height:100%;min-height:100vh;background-repeat:no-repe
  .deadline span:nth-child(2){grid-column:1}
  .deadline svg{grid-column:2;grid-row:1/3}
 }
+@media screen{
+ .identityStrip{
+  display:flex;align-items:center;flex-wrap:wrap;gap:2px 16px;margin-block:8px 12px;
+ }
+ :root body .identityStrip .dbStrip{min-width:0;flex:1 1 280px;margin:0}
+ .developerLink{
+  display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 6px;
+  min-height:36px;max-width:100%;padding:5px 10px;border:1px solid var(--l);border-radius:12px;
+  background:var(--surface);color:var(--m);font-size:calc(14px * var(--read-scale));
+  text-decoration:none;line-height:1.35;box-shadow:0 2px 4px #09172e0a;
+ }
+ .developerLink b,.developerLink svg{color:var(--helpInk)}
+ .developerLink:focus-visible{outline:3px solid var(--helpInk);outline-offset:3px}
+ .developerLink:active{box-shadow:inset 0 1px 3px #09172e24}
+ .developerLink:is(:hover,:focus-visible) b{text-decoration:underline;text-underline-offset:3px}
+ [data-clock],.timeField input,.deadline time,.journalRow time{font-variant-numeric:tabular-nums}
+ [data-clock]{display:inline-block;white-space:nowrap}
+}
+@media screen and (max-width:830px){
+ .identityStrip{gap:5px 12px}
+ .developerLink{min-height:44px}
+}
+@media screen and (hover:hover) and (prefers-reduced-motion:no-preference){
+ :root:not([data-motion=off]) .developerLink{transition:transform .14s ease-out}
+ :root:not([data-motion=off]) .developerLink:hover{transform:translateY(-2px)}
+}
+@media print{.identityStrip,.developerLink{display:none!important}}
 @media screen {
  :root[data-theme] body #app button.settingsKey {
   display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;
@@ -2328,6 +2355,19 @@ const endings={leadAcc:['заявку','заявки','заявок'],lead:['з�
 function words(n,k){const v=Math.abs(n)%100,d=v%10;return n+' '+endings[k][v>=11&&v<=14?2:d===1?0:d>1&&d<5?1:2]}
 const presets={flat:[['Демонтаж перегородок','м²',24,750],['Штукатурка стен','м²',142,820],['Укладка плитки','м²',50,1200],['Установка розеток','шт.',42,650],['Покраска стен','м²',120,490]],house:[['Бетонирование','м³',36,5200],['Кладка блоков','м³',82,3900],['Монтаж кровли','м²',184,2300],['Облицовка фасада','м²',146,1800]],empty:[]};
 const dateOf=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10),day=(i=0)=>{let d=new Date();d.setDate(d.getDate()+i);return dateOf(d)};
+// A wall-clock minute belongs to the same local date, even across midnight.
+function localMoment(d=new Date()){
+ const pad=n=>String(n).padStart(2,'0');
+ return {date:dateOf(d),time:pad(d.getHours())+':'+pad(d.getMinutes())};
+}
+function validClock(v){return typeof v==='string'&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v)}
+function optionalTime(value,date,recorded){
+ if(value===undefined||value==='')return {};
+ const time=typeof value==='string'?value.trim().replace(/^(\d\d)(\d\d)$/,'$1:$2'):value;
+ ok(validClock(time),'Укажите время от 00:00 до 23:59 или оставьте поле пустым.');
+ if(recorded&&date===recorded.date)ok(time<=recorded.time,'Фактическое время не может быть в будущем.');
+ return {time};
+}
 function ok(x,msg){if(!x)throw Error(msg)}
 function num(v,d,max=7,external=false){
  let t=String(v).trim();
@@ -2350,7 +2390,7 @@ function workIdentity(l){
  return JSON.stringify([norm(l.title),unit]);
 }
 const cost=(q,p)=>Number((BigInt(q)*BigInt(p)+500n)/1000n),sum=(list,fn)=>list.reduce((v,k)=>v+fn(k),0),text=v=>String(v??'').trim();
-function item(x){let title=text(x.title),unit=text(x.unit),qty=num(x.qty,3),price=num(x.price,2),who=text(x.who),date=x.date;ok(title&&unit&&who&&who!=='Выберите прораба'&&validDay(date),'Укажите работу, единицу, исполнителя и срок');ok(title.length<=100&&unit.length<=12&&who.length<=60,'Слишком длинное название');ok(cost(qty,price)>0&&cost(qty,price)<=1e11,'Сумма строки от копейки до миллиарда рублей');return {title,unit,qty,price,who,date}}
+function item(x){let title=text(x.title),unit=text(x.unit),qty=num(x.qty,3),price=num(x.price,2),who=text(x.who),date=x.date;ok(title&&unit&&who&&who!=='Выберите прораба'&&validDay(date),'Укажите работу, единицу, исполнителя и срок');ok(title.length<=100&&unit.length<=12&&who.length<=60,'Слишком длинное название');ok(cost(qty,price)>0&&cost(qty,price)<=1e11,'Сумма строки от копейки до миллиарда рублей');return {title,unit,qty,price,who,date,...optionalTime(x.time)}}
 function assignedWork(l){return !!text(l?.who)&&! /^(?:не назначен|выберите прораба)$/i.test(text(l.who))}
 // place is the immutable source. Never infer a location from the checklist or the reason.
 function visibleArea(value){
@@ -2480,17 +2520,19 @@ function info(i,id){let all=reportIndex(i).groups.get(id)||[],accepted=sum(all,r
  return {accepted,pending,left,all,fresh,rework:left-fresh,legacy}}
 function stats(i){let plan=sum(i.lines,l=>cost(l.qty,l.price)),accepted=sum(i.reports,r=>r.amount||0),billed=sum(i.bills,b=>b.amount),paid=sum(i.bills,b=>sum(b.payments,p=>p.cash));return {plan,accepted,billed,paid,due:billed-paid,waiting:i.reports.filter(r=>r.a===null).length}}
 function go(s,x,strictArea=false){const {op,id}=x,enforceArea=strictArea||s.local===true;
+const recorded=localMoment();
 if(['next','convert','edit','report','accept','reject','pay','paperEvent'].includes(op))ok(Number.isSafeInteger(id)&&id>=0,'Проверьте номер записи');
 if(['lead','site','convert'].includes(op))ok(text(x.name).length<=180&&text(x.client).length<=180&&text(x.contact).length<=180,'Не более 180 символов в поле');
 let i=s.sites[s.index],r=i?.reports[id],l=i?.lines[id],b=i?.bills[id],log='';s.leads??=[];let lead=s.leads[id];switch(op){case 'move':return transfer(s,x);
-case 'lead':{let client=text(x.client),name=text(x.name),contact=text(x.contact);ok(client&&name&&contact,'Укажите клиента, объект и контакт');ok(!s.leads.some(v=>v.name.toLowerCase()===name.toLowerCase()&&v.client.toLowerCase()===client.toLowerCase()),'Заявка на этот объект уже есть');s.leads.unshift({client,name,contact,status:0});return}
-case 'next':ok(lead&&lead.status<2,'Этап уже завершён');lead.status++;return;
-case 'convert':ok(lead&&lead.site==null,'Уже в работе');go(s,{op:'site',name:lead.name,client:lead.client,template:x.template});lead.site=s.index;lead.status=3;return;
+case 'lead':{let client=text(x.client),name=text(x.name),contact=text(x.contact);ok(client&&name&&contact,'Укажите клиента, объект и контакт');ok(!s.leads.some(v=>v.name.toLowerCase()===name.toLowerCase()&&v.client.toLowerCase()===client.toLowerCase()),'Заявка на этот объект уже есть');s.leads.unshift({client,name,contact,status:0,added:recorded});return}
+case 'next':ok(lead&&lead.status<2,'Этап уже завершён');lead.status++;lead.updated=recorded;return;
+case 'convert':ok(lead&&lead.site==null,'Уже в работе');go(s,{op:'site',name:lead.name,client:lead.client,template:x.template});lead.site=s.index;lead.status=3;lead.updated=recorded;return;
 
 case 'site':{let name=text(x.name),client=text(x.client);ok(name&&client,'Заполните объект и заказчика');ok(!s.sites.some(v=>v.name.toLowerCase()===name.toLowerCase()),'Такой объект уже существует');ok(Object.hasOwn(presets,x.template),'Выберите смету');let lines=presets[x.template].map(([title,unit,qty,price],j)=>item({title,unit,qty,price,who:s.local?'Не назначен':j%2?'Антон Волков':'Илья Миронов',date:day(2+j*3)}));i={name,client,lines,reports:[],bills:[],history:[],imports:[]};s.index=s.sites.push(i)-1;log='Открыт объект';break}
 case 'line':case 'edit':{
  const v=item(x),key=workIdentity(v),same=z=>v.price===z.price&&key===workIdentity(z);
  if(op==='edit')ok(l&&!info(i,id).all.length,'По этой строке уже сдавали работу');
+ if(op==='edit'&&x.time===undefined&&v.date===l.date&&validClock(l.time))v.time=l.time;
  if(op==='line'||!same(l))ok(!i.lines.some(same),'Такая работа с той же единицей и ставкой уже есть. Для отдельной позиции добавьте участок в название.');
  if(op==='edit')i.lines[id]=v;
  else{ok(i.lines.length<500,'В смете может быть до 500 работ.');i.lines.push(v)}
@@ -2510,7 +2552,7 @@ case 'report':{
  const selected=source==='rework'&&x.returnId!=null&&x.returnId!=='';
  ok(!actualPlace||selected,'Выберите конкретный возврат для уточнения участка');
  if(selected&&(enforceArea?returnAreaRequired(i,returnId,q):splitLot(parent,q)))ok(actualPlace,'Укажите, где исправлена именно эта часть работы.');
- i.reports.push({id,q,resubmitted,...(enforceArea?{areaRule:2}:{}),...(actualPlace?{actualPlace}:{}),...(resubmitted?{returnId,returns}:{}),a:null,place,checklist,note:text(x.note),date:day(),who:l.who});
+ i.reports.push({id,q,resubmitted,...(enforceArea?{areaRule:2}:{}),...(actualPlace?{actualPlace}:{}),...(resubmitted?{returnId,returns}:{}),a:null,place,checklist,note:text(x.note),...recorded,who:l.who});
  log=l.who+(resubmitted===q?' повторно сдал: ':' сдал: ')+l.title+' · '+q/1000+' '+l.unit;break}
 case 'accept':case 'reject':{ok(r&&r.a===null,'Уже проверено');let a=op==='reject'?0:num(x.qty,3),reason=text(x.reason);ok(a<=r.q,'Нельзя принять больше сданного');ok(a===r.q||reason,'Укажите причину возврата');ok(reason.length<=260,'Сократите причину до 260 символов');// Rejecting a report never signs off a location. A separate confirmation is tied to this decision.
  const acceptedPlace=a?areaText(x.acceptedPlace):'';
@@ -2521,30 +2563,38 @@ case 'accept':case 'reject':{ok(r&&r.a===null,'Уже проверено');let a
  }
  if(a===r.q&&reason)ok(['yes','no'].includes(x.keepNote),'Сохранить введённый текст как примечание или убрать его?');
  let v=i.lines[r.id],old=info(i,r.id).accepted,amount=cost(old+a,v.price)-cost(old,v.price);ok(amount>=0,'Сумма приёмки не может быть отрицательной');
- Object.assign(r,{a,amount,...(enforceArea?{acceptanceRule:2}:{}),...(acceptedPlace?{acceptedPlace}:{}),...(a===r.q&&reason&&x.keepNote==='yes'?{acceptanceNote:reason}:{}),reason:a===r.q?'':reason,checked:day()});log=v.title+' · принято '+a/1000+' '+v.unit+(r.reason?' · '+r.reason:r.acceptanceNote?' · Примечание: '+r.acceptanceNote:'');break}
+ Object.assign(r,{a,amount,...(enforceArea?{acceptanceRule:2}:{}),...(acceptedPlace?{acceptedPlace}:{}),...(a===r.q&&reason&&x.keepNote==='yes'?{acceptanceNote:reason}:{}),reason:a===r.q?'':reason,checked:recorded.date,checkedTime:recorded.time});log=v.title+' · принято '+a/1000+' '+v.unit+(r.reason?' · '+r.reason:r.acceptanceNote?' · Примечание: '+r.acceptanceNote:'');break}
 case 'draft':{
  const used=indexBills(i);ok(Array.isArray(x.ids)&&x.ids.length&&x.ids.length<=500&&new Set(x.ids).size===x.ids.length&&x.ids.every(n=>Number.isSafeInteger(n)&&i.reports[n]?.amount>0&&!used.has(n)),'Проверьте выбор работ');
  const confirmations=areaConfirmations(i,x.ids,x.areaConfirmations,false);
- i.draft={ids:x.ids.slice(),meta:cleanMeta(x.meta),date:day(),areaConfirmations:confirmations};log='Сохранён черновик акта · '+words(x.ids.length,'position');break}
+ i.draft={ids:x.ids.slice(),meta:cleanMeta(x.meta),...recorded,areaConfirmations:confirmations};log='Сохранён черновик акта · '+words(x.ids.length,'position');break}
 case 'bill':{
- const bill=prepareBill(s,x);i.bills.push(bill);i.profile=savedProfile(bill.paper.meta);
+ const bill=prepareBill(s,x,recorded.date);bill.time=recorded.time;i.bills.push(bill);i.profile=savedProfile(bill.paper.meta);
  if(i.draft){i.draft.ids=i.draft.ids.filter(n=>!bill.ids.includes(n));if(i.draft.areaConfirmations)i.draft.areaConfirmations=i.draft.areaConfirmations.filter(v=>i.draft.ids.includes(v.report));if(!i.draft.ids.length)delete i.draft;}
  log='Выпущены акт и счёт № '+bill.no;break}
 case 'paperEvent':{
  const {stage,when}=x,reference=text(x.reference),last=b?.events?.at(-1);
  ok(b&&paperOptions(b).includes(stage),'Проверьте этап акта');
- ok(validDay(when)&&when>=(last?.when||b.date)&&when<=day(),'Дата не может быть раньше последней отметки или позже сегодняшнего дня');
+ ok(validDay(when)&&when>=(last?.when||b.date)&&when<=recorded.date,'Дата не может быть раньше последней отметки или позже сегодняшнего дня');
+ const actual=optionalTime(x.time,when,recorded);
+ if(actual.time){
+  const previous=b.events?.findLast(e=>e.when===when&&e.time);
+  const lower=previous?.time||(when===b.date&&b.time);
+  ok(!lower||actual.time>=lower,'Время раньше выпуска акта или предыдущей отметки.');
+ }
  ok(reference&&reference.length<=180,'Укажите основание отметки: письмо, реестр или место хранения оригинала');
- (b.events??=[]).push({stage,when,reference});log='Акт № '+b.no+' · '+paperTitles[stage]+' от '+when.split('-').reverse().join('.');break}
+ (b.events??=[]).push({stage,when,...actual,reference});log='Акт № '+b.no+' · '+paperTitles[stage]+' от '+when.split('-').reverse().join('.');break}
 case 'pay':{
- const cash=num(x.cash,2,12),date=x.when??day(),memo=text(x.memo);
+ const cash=num(x.cash,2,12),date=x.when??recorded.date,memo=text(x.memo);
  ok(b&&cash<=b.amount-sum(b.payments,v=>v.cash),'Сумма больше остатка по счёту');
- ok(validDay(date)&&date>=b.date&&date<=day(),'Дата платежа должна быть между датой счёта и сегодняшним днём');
+ ok(validDay(date)&&date>=b.date&&date<=recorded.date,'Дата платежа должна быть между датой счёта и сегодняшним днём');
  ok(memo.length<=180&&(!s.local||memo),'Укажите основание платежа, до 180 символов');
- b.payments.push({cash,date,memo});log='Счёт № '+b.no+' · получено '+(cash/100).toLocaleString('ru-RU')+' ₽';break}
+ b.payments.push({cash,date,...optionalTime(x.time,date,recorded),memo});log='Счёт № '+b.no+' · получено '+(cash/100).toLocaleString('ru-RU')+' ₽';break}
 case 'upload':{let list=parse(x.raw);let fingerprint=JSON.stringify(list.map(t=>[t.title,t.unit,t.qty,t.price]));ok(!i.imports.includes(fingerprint),'Эту смету уже загрузили');ok(i.lines.length+list.length<=500,'Лимит 500 работ');i.lines.push(...list);i.imports.push(fingerprint);log='Импорт сметы · '+words(list.length,'work');break}default:throw Error('Неизвестная операция')}
 const related=op==='report'?i.reports.at(-1):op==='accept'||op==='reject'?r:null;
-i.history.unshift({date:day(),log,op,...(op==='bill'?{serial:i.bills.at(-1).no,areaRule:2,areaConfirmations:structuredClone(i.bills.at(-1).paper.areaConfirmations)}:['pay','paperEvent'].includes(op)?{serial:b.no}:related?{report:op==='report'?i.reports.length-1:id,...(enforceArea?{areaRule:2}:{})}:{}),...(related?{place:related.place,checklist:related.checklist,resubmitted:related.resubmitted,...(related.actualPlace?{actualPlace:related.actualPlace}:{}),...(op==='accept'&&related.acceptedPlace?{acceptedPlace:related.acceptedPlace}:{})}:{}),detail:op==='paperEvent'?text(x.reference):op==='pay'?text(x.memo):op==='report'?text(x.note):op==='bill'?i.bills.at(-1).paper.rows.map(l=>l.title).join('; '):op==='accept'||op==='reject'?r.who:''})}
+const fact=op==='pay'?b.payments.at(-1):op==='paperEvent'?b.events.at(-1):null;
+if(fact)recorded.actual={date:fact.date??fact.when,...(fact.time?{time:fact.time}:{})};
+i.history.unshift({...recorded,log,op,...(op==='bill'?{serial:i.bills.at(-1).no,areaRule:2,areaConfirmations:structuredClone(i.bills.at(-1).paper.areaConfirmations)}:['pay','paperEvent'].includes(op)?{serial:b.no}:related?{report:op==='report'?i.reports.length-1:id,...(enforceArea?{areaRule:2}:{})}:{}),...(related?{place:related.place,checklist:related.checklist,resubmitted:related.resubmitted,...(related.actualPlace?{actualPlace:related.actualPlace}:{}),...(op==='accept'&&related.acceptedPlace?{acceptedPlace:related.acceptedPlace}:{})}:{}),detail:op==='paperEvent'?text(x.reference):op==='pay'?text(x.memo):op==='report'?text(x.note):op==='bill'?i.bills.at(-1).paper.rows.map(l=>l.title).join('; '):op==='accept'||op==='reject'?r.who:''})}
 function start(){let s={leads:[{client:'Ольга С.',name:'Квартира на Садовой',contact:'Демо · входящий звонок',status:1}],sites:[],index:0,company:'Ремонт и отделка'};function done(id,qty,paid){let n=s.sites[s.index].reports.length;go(s,{op:'report',id,qty});go(s,{op:'accept',id:n,qty});go(s,{op:'bill',id:n});if(paid)go(s,{op:'pay',id:n,cash:paid,memo:'По договору'})}
 for(let [name,client,template] of [['ЖК «Речной», кв. 48','Андрей П.','flat'],['Дом в Сосновке','Семья Орловых','house'],['Студия на Лесной','Мария К.','flat']]){go(s,{op:'site',name,client,template});if(s.index===0){done(0,24,18000);done(1,110,50000);go(s,{op:'report',id:2,qty:45,place:'Ванная и прихожая',checklist:'Швы у окна'})}else if(s.index===1){done(0,36,187200);go(s,{op:'report',id:1,qty:68,place:'Первый этаж',checklist:'Вертикальность стен'})}else done(0,18,13500)}s.index=0;return s}
 function parse(t){let [h,...a]=t.replace(/^\uFEFF/,'').trim().split(/\r?\n/);ok(h.split(';').map(v=>v.trim().toLowerCase()).join(';')==='наименование;единица;количество;цена','Нужны столбцы: Наименование;Единица;Количество;Цена');ok(a.length&&a.length<=500,'Ожидается от 1 до 500 строк');return a.map((v,k)=>{try{let [title,unit,qty,price,...z]=v.split(';');ok(price&&!z.length,'Нужны четыре поля и цена');return item({title,unit,qty,price,who:'Илья Миронов',date:day(7)})}catch(e){throw Error('Строка '+(k+2)+': '+e.message)}})}
@@ -2613,7 +2663,7 @@ function capturePaper(s,i,ids,meta,no,date,legacy=false,confirmations=[]){
  const rows=captureRows(i,ids,confirmations,legacy),amount=sum(rows,v=>v.amount);ok(Number.isSafeInteger(amount)&&amount>0,'Проверьте сумму');
  return {site:i.name,no,date,rows,amount,meta,demo:!s.local,legacy,tax:legacy?null:taxInside(amount,meta.tax),...(legacy?{}:{printVersion:2,areaRule:2,areaConfirmations:confirmations})};
 }
-function prepareBill(s,x){
+function prepareBill(s,x,date=day()){
  const i=s.sites[s.index],ids=x.ids===undefined?[x.id]:x.ids;
  ok(Array.isArray(ids)&&ids.length>0&&ids.length<=500&&new Set(ids).size===ids.length,'Выберите от одной до 500 разных позиций');
  const used=indexBills(i);for(const id of ids)ok(Number.isSafeInteger(id)&&id>=0&&i.reports[id]?.amount>0&&!used.has(id),'Нет доступного объёма для выставления');
@@ -2624,7 +2674,7 @@ function prepareBill(s,x){
  const defaults=docDefaults(s,i,ids);
  if(switched)for(const k of docKeys)if(k.startsWith('seller')||['bank','bik','account','corr'].includes(k))delete defaults[k];
  const m=cleanMeta({...defaults,...x.meta},true);
- const date=day(),no=nextSerial(s);ok(!s.local||x.meta&&m.sellerInn&&m.bank&&m.bik&&m.account&&m.corr,'Заполните реквизиты подрядчика и банк для счёта');
+ const no=nextSerial(s);ok(!s.local||x.meta&&m.sellerInn&&m.bank&&m.bik&&m.account&&m.corr,'Заполните реквизиты подрядчика и банк для счёта');
  const confirmations=areaConfirmations(i,ids,x.areaConfirmations);
  const paper=capturePaper(s,i,ids,m,no,date,false,confirmations);
  return {report:ids[0],ids:ids.slice(),amount:paper.amount,no,date,paper,payments:[]};
@@ -2669,7 +2719,7 @@ function applySheet(s,x){
  const changeLabel=!rates&&changed.size?' · изменение сметы '+(delta>0?'+':'')+(delta/100).toLocaleString('ru-RU')+' ₽':'';
  const label=words(x.items.length,rates?'position':'work')+(rates?' · для всех объектов':' · '+(total/100).toLocaleString('ru-RU')+' ₽')+(changed.size?' · обновлено: '+changed.size:'')+changeLabel;
  s.smartUndo={site:s.index,rates,prior:dest,hadRates:!!s.rates,label};
- if(rates)s.rates=list;else{i.lines=list;i.history.unshift({op:'upload',date:day(),log:'Импорт сметы · '+label,detail:text(x.detail).slice(0,340)})}
+ if(rates)s.rates=list;else{i.lines=list;i.history.unshift({op:'upload',...localMoment(),log:'Импорт сметы · '+label,detail:text(x.detail).slice(0,340)})}
 }
 function transition(state,x,actor='owner',person=''){
  const {op}=x;const i=state.sites[state.index];
@@ -2689,7 +2739,7 @@ function transition(state,x,actor='owner',person=''){
  else{if(op==='move')next.before=structuredClone(next);go(next,x,true)}
  return next;
 }
-if(typeof module!=='undefined')module.exports={CRM_VERSION,CRM_RELEASE,start,go,stats,parse,words,info,returnsFor,transition,blank,amountWords,taxInside,upgrade,day,returnAreaFlags,returnAreaRequired,needsArea,issueAreaNeeded,prepareBill,visibleArea};
+if(typeof module!=='undefined')module.exports={CRM_VERSION,CRM_RELEASE,validClock,start,go,stats,parse,words,info,returnsFor,transition,blank,amountWords,taxInside,upgrade,day,returnAreaFlags,returnAreaRequired,needsArea,issueAreaNeeded,prepareBill,visibleArea};
 function transfer(s,{src,csv,unknownStage=0}){
 ok([0,1,2].includes(unknownStage),'Уточните этап заявок');
 ok(typeof csv==='string'&&csv.length<=2000000,'Разделите таблицу на файлы до 2 МБ.');
@@ -2729,10 +2779,10 @@ for(const g of batch){
  g.unresolved=!lines.length&&known===null;
  if(g.unresolved)unresolved++;
  g.resultStage=lines.length?3:known??unknownStage;
- const lead={...v,contact:[v.company!==v.client?v.company:'',v.phone,v.email].filter(Boolean).join(' · ')||v.src,status:g.resultStage};
+ const lead={...v,contact:[v.company!==v.client?v.company:'',v.phone,v.email].filter(Boolean).join(' · ')||v.src,status:g.resultStage,added:localMoment()};
  if(lines.length){
   go(s,{op:'site',name:v.name,client:v.client,template:'empty'});s.sites[s.index].lines=lines;lead.site=s.index;
-  s.sites[s.index].history.unshift({date:day(),log:'Перенос из '+src+' · '+words(lines.length,'position')});
+  s.sites[s.index].history.unshift({...localMoment(),log:'Перенос из '+src+' · '+words(lines.length,'position')});
  }
  s.leads.unshift(lead);
 }
@@ -2934,6 +2984,7 @@ function validatePay(data){
  ok(!pendingFor(b.no),'Нужна сверка. Закройте форму и проверьте попытку в разделе «Финансы».');
  ok(num(data.cash,2,12)<=amt(b),'Сумма больше остатка по счёту');
  ok(validDay(data.when)&&data.when>=b.date&&data.when<=day(),'Проверьте дату поступления.');
+ optionalTime(data.time,data.when,localMoment());
  ok(text(data.memo)&&text(data.memo).length<=180,'Укажите основание поступления, до 180 символов.');
 }
 async function writeCabinet(data,to){
@@ -2948,7 +2999,7 @@ async function writeCabinet(data,to){
   const body=JSON.stringify({id,revision,site,action:data,dbId,serial});
   lock(true);
   if(pay){
-   attempt={id,serial,site,status:'pending',amount:num(data.cash,2,12),received:data.when,memo:text(data.memo)};
+   attempt={id,serial,site,status:'pending',amount:num(data.cash,2,12),received:data.when,...optionalTime(data.time),memo:text(data.memo)};
    showFailure('Записываем поступление. Проверяем счёт…');
    const pre=await requestState(body,'/prepare');
    ok(pre.prepared===id&&pre.dbId===dbId&&pre.revision===base,'Подготовка не подтверждена.');
@@ -3018,17 +3069,29 @@ function change(data,to){
 }
 function workStart(){
  owner=true;field=false;project={lines:[],reports:[],bills:[],history:[]};st=stats(project);billMap=new Map();
- $('#app').innerHTML=`<main class="startHere"><h1>Первый объект</h1>${databaseStrip()}<p>Локальная база пуста. Укажите свою компанию и объект, чтобы открыть смету. Примеры не загружаются.</p>${btn('new','Создать объект','','blue')}</main>`;surface();
+ $('#app').innerHTML=`<main class="startHere"><h1>Первый объект</h1>${identityStrip()}<p>Локальная база пуста. Укажите свою компанию и объект, чтобы открыть смету. Примеры не загружаются.</p>${btn('new','Создать объект','','blue')}</main>`;surface();
 }
 
 const ruAmount=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:3});
-const $=q=>document.querySelector(q),esc=s=>String(s??'').replace(/\&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'),nf=n=>ruAmount.format(n),rub=x=>nf(x/100)+' ₽',vol=(x,l)=>nf(x/1000)+' '+esc(l.unit),dt=x=>x.split('-').reverse().join('.'),btn=(a,t,id='',c='')=>`<button type="button" class="${c}" title="${esc(hints[a]||routes[a]||String(t).replace(/<[^>]*>/g,''))}" data-a="${a}" data-id="${id}"${String(t).includes('₽')?' data-money':''}>${t}</button>`,tag=(t,c='')=>`<span class="tag ${c}">${t}</span>`,empty=t=>`<div class="empty">${t}</div>`,amt=b=>b.amount-sum(b.payments,k=>k.cash),kv=(k,v)=>`<div class="entry"><span${String(v).includes('₽')?' data-money-label':''}>${k}</span><b${String(v).includes('₽')?' data-money':''}>${v}</b></div>`;
+const $=q=>document.querySelector(q),esc=s=>String(s??'').replace(/\&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'),nf=n=>ruAmount.format(n),rub=x=>nf(x/100)+' ₽',vol=(x,l)=>nf(x/1000)+' '+esc(l.unit),btn=(a,t,id='',c='')=>`<button type="button" class="${c}" title="${esc(hints[a]||routes[a]||String(t).replace(/<[^>]*>/g,''))}" data-a="${a}" data-id="${id}"${String(t).includes('₽')?' data-money':''}>${t}</button>`,tag=(t,c='')=>`<span class="tag ${c}">${t}</span>`,empty=t=>`<div class="empty">${t}</div>`,amt=b=>b.amount-sum(b.payments,k=>k.cash),kv=(k,v)=>`<div class="entry"><span${String(v).includes('₽')?' data-money-label':''}>${k}</span><b${String(v).includes('₽')?' data-money':''}>${v}</b></div>`;
 const rubMark='<i class="rubMark">₽<svg viewBox="0 0 79 104" focusable="false" aria-hidden="true"><use href="#rbMetal"/></svg></i>';
 const totalRub=v=>v?`${nf(v/100)} ${rubMark}`:rub(0);
 const routes={home:'Обзор',lines:'Смета',reports:'Приёмка',money:'Финансы',history:'Журнал',clients:'Заявки'},icons=['M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z','M5 3h14v18H5zM8 8h8M8 12h8M8 16h4','M4 13l5 5L20 6','M3 5h17v15H3zM21 10h-7v5h7z','M12 3a9 9 0 1 1-8 5m0-5v5h5m3-1v6l4 2','M4 20v-3a8 5 0 0 1 16 0v3M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0'];
 function toast(t){clearTimeout(timer);$('#toast').textContent=t;timer=setTimeout(()=>$('#toast').textContent='',2400)}
 
 function select(id,options,current){return `<select id="${id}" aria-label="${id==='site'?'Объект':id==='role'?'Роль':'Исполнитель'}">${options.map(([k,v])=>`<option value="${esc(k)}" ${String(k)===String(current)?'selected':''}>${esc(v)}</option>`).join('')}</select>`}
+function dt(date,time){
+ if(!validDay(date))return '—';
+ return date.split('-').reverse().join('.')+(validClock(time)?' '+time:'');
+}
+function displayMoment(d=new Date()){
+ if(!Number.isFinite(d.getTime()))return '—';
+ const {date,time}=localMoment(d);return dt(date,time);
+}
+function identityStrip(){
+ return `<div class="identityStrip">${databaseStrip()}<a class="developerLink" href="https://t.me/RenVael_official" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" title="Связаться с разработчиком в Telegram">
+ <span>Разработчик</span> <b>@RenVael_official</b><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l8-8M4 4h8v8"/></svg></a></div>`;
+}
 function draw(){if(!s?.sites.length)return workStart();project=s.sites[s.index];billMap=indexBills(project);st=stats(project);owner=role==='owner';field=role==='foreman';let people=[...new Set(project.lines.filter(assignedWork).map(l=>l.who))];if(!people.includes(person))person=people[0]||'';let nav=Object.keys(routes).filter(k=>field?['lines','reports'].includes(k):role==='book'?['home','money','history'].includes(k):true);if(!nav.includes(page))page=nav[0];const title=k=>field?(k==='lines'?'Задачи':'Отчёты'):routes[k];
  const phone=innerWidth<=830;
  const tools=owner&&page==='clients'?btn('migrate','Перенос CRM'):page==='lines'&&owner?`<div class="actions">${btn('upload','Импорт таблицы')}${s.rates?.length?btn('catalog','Расценки'):''}${btn('add','+ Добавить работу','','blue')}</div>`:field&&people.length?select('person',people.map(x=>[x,x]),person):'';
@@ -3037,8 +3100,8 @@ function draw(){if(!s?.sites.length)return workStart();project=s.sites[s.index];
  <nav style="grid-template-columns:${phone?'repeat('+nav.length+',1fr)':'1fr'}">${nav.map(k=>btn(k,`<span class="keyFace"><span class="keySurface"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[Object.keys(routes).indexOf(k)]}"/></svg><span class="keyInk" data-ink="${title(k)}">${title(k)}</span></span></span>`,'',k===page?'active':'')).join('')}</nav>
  <div class="end">${phone?'':settingsKey(false)}</div></aside>
  <div class="pageSlot"><main><header><div class="row"><label for="switch-site">Текущий объект · № ${s.index+1}</label>${select('site',s.sites.map((v,j)=>[j,v.name]),s.index)}${owner?'<button type="button" aria-label="Новый объект" data-a="new" class="blue newProject"><span aria-hidden="true">+</span><span> Новый объект</span></button>':''}</div>
- <div class="row"><span class="context">Заказчик: <b>${esc(project.client)}</b></span><span class="context">Сегодня: <b>${dt(day())}</b></span>${phone?settingsKey(true):''}</div></header>
- ${databaseStrip()}${stored?'':'<p class="note">${esc(storageProblem)}</p>'}
+ <div class="row"><span class="context">Заказчик: <b>${esc(project.client)}</b></span><span class="context">Сегодня: <b data-clock>${displayMoment()}</b></span>${phone?settingsKey(true):''}</div></header>
+ ${identityStrip()}${stored?'':'<p class="note">${esc(storageProblem)}</p>'}
  <div class="heading"><h1>${page==='home'?'Обзор объекта':title(page)}</h1>${tools}</div>${({home,lines,reports,money,clients,history:journal})[page]()}</main></div>`);
  if(!phone&&!sameRail)$('aside .end').prepend($('.roleDock'));
  $('nav .active')?.setAttribute('aria-current','page');
@@ -3047,17 +3110,18 @@ function draw(){if(!s?.sites.length)return workStart();project=s.sites[s.index];
 }
 function deadlines(){
  // Keep only the three nearest dated, unaccepted lines; no extra project state.
- const list=[],today=day();
+ const list=[],now=localMoment();
  project.lines.forEach((l,j)=>{
-  if(!l.date||list.length===3&&l.date>=list[2].l.date)return;
+  const order=l.date+(validClock(l.time)?l.time:'24:00');
+  if(!l.date||list.length===3&&order>=list[2].order)return;
   const v=info(project,j);if(v.accepted>=l.qty)return;
-  list.push({l,j,v});list.sort((a,b)=>a.l.date.localeCompare(b.l.date));list.length=Math.min(3,list.length);
+  list.push({l,j,v,order});list.sort((a,b)=>a.order.localeCompare(b.order));list.length=Math.min(3,list.length);
  });
  if(!list.length)return '';
  return `<section class="box deadlines"><h2>Ближайшие сроки</h2>${list.map(({l,j,v})=>{
-  const late=l.date<today,when=late?'Срок прошёл':l.date===today?'Сегодня':l.date===day(1)?'Завтра':'По плану';
+  const {late,when}=deadlineState(l,now);
   const what=v.rework?'Исправить '+vol(v.rework,l):v.pending?'Проверить '+vol(v.pending,l):assignedWork(l)?esc(l.who):'Не назначен прораб';
-  return `<button type="button" class="plain deadline" data-a="workInfo" data-id="${j}" aria-haspopup="dialog"><span><time datetime="${esc(l.date)}">${dt(l.date)}</time><small class="${late?'warn':''}">${when}</small></span><span><b>${esc(l.title)}</b><small>${what}</small></span>${glyph('M9 6l6 6-6 6')}</button>`;
+  return `<button type="button" class="plain deadline" data-a="workInfo" data-id="${j}" aria-haspopup="dialog"><span><time datetime="${esc(l.date)}${validClock(l.time)?'T'+l.time:''}">${dt(l.date,l.time)}</time><small class="${late?'warn':''}">${when}</small></span><span><b>${esc(l.title)}</b><small>${what}</small></span>${glyph('M9 6l6 6-6 6')}</button>`;
  }).join('')}</section>`;
 }
 function booked(value,kind){return value>0?`<span class="${kind}">${rub(value)}</span>`:rub(0)}
@@ -3082,7 +3146,7 @@ function reportRows(pending){
  const breakdown=returnBreakdown(project),areaFlags=returnAreaFlags(project);
  return visibleReportIds(pending,pending?6:Infinity).map(j=>{
   const r=project.reports[j],l=project.lines[r.id];
-  return `<div class="entry" data-report="${j}"><div class="grow"><b>${esc(l.title)} · ${vol(r.q,l)}</b><small>Отчёт № ${j+1} · Исполнитель: ${esc(r.who)} · Сдано: ${dt(r.date)}</small>${partLabel(r,l)}${reportFields(r)}${r.a===null?tag('На проверке','wait'):(r.a?tag('Принято '+vol(r.a,l),'accepted'):'')+decisionNote(r,j,l,breakdown,areaFlags)}</div><div class="actions">${btn('reportInfo','Подробности',j)}${owner&&r.a===null?btn('review','Проверить № '+(j+1),j,'blue'):owner&&r.a?(r.amount?(actFor(j)||btn('bill','Акт и счёт',j,'blue')):'<small>Округление · без нового счёта</small>'):''}</div></div>`
+  return `<div class="entry" data-report="${j}"><div class="grow"><b>${esc(l.title)} · ${vol(r.q,l)}</b><small>Отчёт № ${j+1} · Исполнитель: ${esc(r.who)} · Сдано: ${dt(r.date,r.time)}</small>${partLabel(r,l)}${reportFields(r)}${r.a===null?tag('На проверке','wait'):(r.a?tag('Принято '+vol(r.a,l),'accepted'):'')+decisionNote(r,j,l,breakdown,areaFlags)}</div><div class="actions">${btn('reportInfo','Подробности',j)}${owner&&r.a===null?btn('review','Проверить № '+(j+1),j,'blue'):owner&&r.a?(r.amount?(actFor(j)||btn('bill','Акт и счёт',j,'blue')):'<small>Округление · без нового счёта</small>'):''}</div></div>`
  }).join('');
 }
 function returnLabel(r,j,x,short=false,areaFlags=returnAreaFlags(project)){
@@ -3131,7 +3195,11 @@ function reconcile(){
   </div>
  </section>`;
 }
-function money(){return metrics()+operationList(true)+`<div class="finLayout"><div>${pendingBills()}<section class="box"><h2 data-money>Акты и счета · ${rub(st.billed)}</h2>${project.bills.map((b,j)=>{return `<div class="entry" data-bill="${j}"><div class="grow"><b>№ ${b.no} · ${billName(b)}</b><small data-money>${dt(b.date)} · ${b.paper.rows.length===1?vol(b.paper.rows[0].qty,b.paper.rows[0]):words(b.paper.rows.length,'position')} · ${rub(b.amount)}</small><small class="paperStatus">${paperStateText(b)}</small>${invoiceSplit(b)}${paymentProgress(b,j)}</div><div class="actions">${btn('doc','Счёт',j)}${btn('act','Акт',j)}${amt(b)?pendingFor(b.no)?'<strong>Нужна сверка</strong>':btn('pay',b.payments.length?'Новое поступление':'Внести оплату',j,'blue'):''}</div></div>`}).reverse().join('')||empty('Пока нет документов')}</section></div>${reconcile()}</div>`}
+function money(){return metrics()+operationList(true)+`<div class="finLayout"><div>${pendingBills()}<section class="box"><h2 data-money>Акты и счета · ${rub(st.billed)}</h2>${project.bills.map((b,j)=>{return `<div class="entry" data-bill="${j}"><div class="grow"><b>№ ${b.no} · ${billName(b)}</b><small data-money>${dt(b.date,b.time)} · ${b.paper.rows.length===1?vol(b.paper.rows[0].qty,b.paper.rows[0]):words(b.paper.rows.length,'position')} · ${rub(b.amount)}</small><small class="paperStatus">${paperStateText(b)}</small>${invoiceSplit(b)}${paymentProgress(b,j)}</div><div class="actions">${btn('doc','Счёт',j)}${btn('act','Акт',j)}${amt(b)?pendingFor(b.no)?'<strong>Нужна сверка</strong>':btn('pay',b.payments.length?'Новое поступление':'Внести оплату',j,'blue'):''}</div></div>`}).reverse().join('')||empty('Пока нет документов')}</section></div>${reconcile()}</div>`}
+function leadMoment(v){
+ const moment=v.updated||v.added;
+ return moment&&validDay(moment.date)?`<small>${v.updated?'Смена этапа':'Добавлено в CRM'} · ${dt(moment.date,moment.time)}</small>`:'';
+}
 function leadStage(status){
  const [name,icon]=[
   ['Новая','M4 12h16m-8-8v16'],
@@ -3141,7 +3209,7 @@ function leadStage(status){
  ][status];
  return `<span class="leadStage" data-step="${status}" data-guide="Текущий этап заявки: ${name}."><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icon}"/></svg>${name}</span>`;
 }
-function clients(){return `<section class="box"><div class="between"><h2>Заявки компании</h2>${btn('lead','+ Заявка','','blue')}</div>${moveReceipt()}${(s.leads||[]).map((v,j)=>`<div class="entry" data-lead="${j}"><div class="grow"><div class="leadName"><h3>${esc(v.name)}</h3>${leadStage(v.status)}</div><small>Заказчик: ${esc(v.client)} · ${esc(v.contact)}</small>${v.src?`<small>${[v.src,v.id,v.stage,v.manager,v.budget?'Бюджет: '+v.budget:''].filter(Boolean).map(esc).join(' · ')}</small>`:''}</div><div class="actions">${btn('leadInfo','Подробности',j)}${v.status<2?btn('next',v.status?'На согласование':'На замер',j):''}${v.status===3?btn('openSite','Открыть объект',v.site):btn('convert','Создать объект',j,'blue')}</div></div>`).join('')||empty('Добавьте заявку')}</section>`}
+function clients(){return `<section class="box"><div class="between"><h2>Заявки компании</h2>${btn('lead','+ Заявка','','blue')}</div>${moveReceipt()}${(s.leads||[]).map((v,j)=>`<div class="entry" data-lead="${j}"><div class="grow"><div class="leadName"><h3>${esc(v.name)}</h3>${leadStage(v.status)}</div><small>Заказчик: ${esc(v.client)} · ${esc(v.contact)}</small>${leadMoment(v)}${v.src?`<small>${[v.src,v.id,v.stage,v.manager,v.budget?'Бюджет: '+v.budget:''].filter(Boolean).map(esc).join(' · ')}</small>`:''}</div><div class="actions">${btn('leadInfo','Подробности',j)}${v.status<2?btn('next',v.status?'На согласование':'На замер',j):''}${v.status===3?btn('openSite','Открыть объект',v.site):btn('convert','Создать объект',j,'blue')}</div></div>`).join('')||empty('Добавьте заявку')}</section>`}
 function volumeStatus(){
  const open=project.lines.filter((l,j)=>info(project,j).accepted<l.qty).length;
  return !project.lines.length?'Нет работ':open?'Не завершено · '+words(open,'work'):'Все объёмы приняты';
@@ -3182,13 +3250,41 @@ function decisionNote(r,j,l,breakdown,areaFlags=returnAreaFlags(project)){
  ${lot.open?`<strong data-state="return">Осталось исправить · ${vol(lot.open,l)}</strong>${returnAreaRequired(project,j,Math.min(lot.open,r.q-r.a),areaFlags)?'<small>Участок остатка не уточнён</small>':''}`:'<small>Остатка по этому возврату нет</small>'}
  ${lot.legacy?'<small>Остаток приблизительный, в старой записи нет точной связи.</small>':''}</span>`;
 }
+function deadlineState(l,now){
+ const late=l.date<now.date||l.date===now.date&&validClock(l.time)&&l.time<now.time;
+ return {late,when:late?'Срок прошёл':l.date===now.date?'Сегодня':l.date===day(1)?'Завтра':'По плану'};
+}
+function todayEvents(date){return 'Сегодня: '+words(project.history.filter(e=>e.date===date).length,'event')}
+// Update only visible time labels, never a form or the navigation.
+let minuteTimer;
+function syncClock(){
+ clearTimeout(minuteTimer);
+ if(document.hidden)return;
+ const now=new Date(),clock=$('#app>.pageSlot [data-clock]');
+ if(clock){
+  const moment=localMoment(now),text=dt(moment.date,moment.time);
+  if(page==='history'&&clock.textContent.slice(0,10)!==text.slice(0,10)){
+   const count=$('#app>.pageSlot .sectionEtch b');
+   if(count)count.textContent=todayEvents(moment.date);
+  }
+  if(clock.textContent!==text)clock.textContent=text;
+  for(const node of document.querySelectorAll('#app>.pageSlot .deadline')){
+   const line=project.lines[node.dataset.id],label=node.querySelector('time + small');
+   if(!line||!label)continue;
+   const {late,when}=deadlineState(line,moment);
+   if(label.textContent!==when)label.textContent=when;
+   label.classList.toggle('warn',late);
+  }
+ }
+ minuteTimer=setTimeout(syncClock,60000-now.getTime()%60000+20);
+}
 function databaseStrip(){
  if(!cabinetOnline)return `<small class="dbStrip">Демо · учебные данные · CRM ${CRM_VERSION} ${CRM_RELEASE}</small>`;
  return `<div class="dbStrip" role="status">Локальная база · CRM ${CRM_VERSION} ${CRM_RELEASE} · ${esc(cabinet.dbId)} · ${cabinet.readOnly?esc(cabinet.warning):'проверена · версия данных '+revision}${cabinet.copyProblem?' · '+esc(cabinet.copyProblem):''}</div>`;
 }
 function copyLabel(){
  const b=cabinet.backup;
- return b?'Проверенная копия от '+new Date(b.created).toLocaleString('ru-RU')+' · версия данных '+b.revision+' · актов '+b.acts+' · поступлений '+b.payments+' · backups/'+b.name:'Проверенных копий пока нет.';
+ return b?'Проверенная копия от '+displayMoment(new Date(b.created))+' · версия данных '+b.revision+' · актов '+b.acts+' · поступлений '+b.payments+' · backups/'+b.name:'Проверенных копий пока нет.';
 }
 function copyPanel(){
  return databaseStrip()+`<p id="copyStatus" role="status">${esc(copyLabel())}</p>${btn('manualCopy','Сделать проверенную копию')}<small>Копии находятся в папке backups рядом с базой. Храните второй экземпляр на другом носителе. Восстановление описано в START.md.</small>`+(cabinet.legacyPayments?'<p>Старых поступлений без идентификатора в карточке · '+cabinet.legacyPayments+'. Проверены суммы, даты и основания. Точная связь с номером операции не доказана.</p>':'');
@@ -3206,7 +3302,11 @@ function operationList(finance){
  const closed=rows.filter(o=>o.status!=='pending'&&(!finance||o.site===s.index));
  const visible=[...pending,...closed.slice(0,finance?15:1)];
  if(!visible.length)return '';
- const render=o=>`<div class="entry"><div class="grow"><b data-money>${esc(outcomeText(o))}</b><small>${esc(s.sites[o.site]?.name)} · ${dt(o.received)} · ${esc(o.memo)}</small><small>Операция ${esc(o.id)}</small></div><div class="actions">${o.status==='pending'?btn('verifyPayment','Сверить и закрыть попытку',esc(o.id),'blue'):btn('showPayment','Открыть счёт',esc(o.id))}</div></div>`;
+ const render=o=>{
+  const site=s.sites[o.site];
+  const time=o.status==='posted'?site?.bills.find(b=>b.no===o.serial)?.payments.find(p=>p.operationId===o.id)?.time:o.time;
+  return `<div class="entry"><div class="grow"><b data-money>${esc(outcomeText(o))}</b><small>${esc(site?.name)} · ${dt(o.received,time)} · ${esc(o.memo)}</small><small>Операция ${esc(o.id)}${o.changed?' · статус от '+displayMoment(new Date(o.changed)):''}</small></div><div class="actions">${o.status==='pending'?btn('verifyPayment','Сверить и закрыть попытку',esc(o.id),'blue'):btn('showPayment','Открыть счёт',esc(o.id))}</div></div>`;
+ };
  return `<section class="box paymentResult" aria-label="Сверка поступлений"><h2>${finance?'Сверка поступлений':'Сверка поступлений · все объекты'}</h2>${pending.length?'<p>Сверка подтвердит проведённое поступление или закроет попытку без записи. После закрытия запоздавшая команда не будет проведена.</p>':''}${visible.slice(0,pending.length+1).map(render).join('')}${visible.length>pending.length+1?'<details><summary>Другие недавние попытки</summary>'+visible.slice(pending.length+1).map(render).join('')+'</details>':''}</section>`;
 }
 function briefActions(){
@@ -3618,7 +3718,7 @@ function markResult(op,id){
 function paymentProgress(b,j){return `<button type="button" class="payRow plain" data-a="paymentInfo" data-id="${j}" title="Платежи по счёту" aria-haspopup="dialog">${meter((b.amount-amt(b))/b.amount,0,'payment')}<span class="recordLink">История платежей ${detailMark}</span></button>`}
 function reviewPanel(r,k){
  const count=r.q%1000===0&&r.q<=60000?r.q/1000:0;
- return `<div class="workID"><h3>${esc(k.title)}</h3><span>${esc(r.who)} · ${dt(r.date)}</span>${partLabel(r,k)}${reportFields(r)}</div>
+ return `<div class="workID"><h3>${esc(k.title)}</h3><span>${esc(r.who)} · ${dt(r.date,r.time)}</span>${partLabel(r,k)}${reportFields(r)}</div>
  <div class="decision"><div class="between"><label for="take">Принять, ${esc(k.unit)}</label><small>Сдано ${vol(r.q,k)}</small></div>
  <div class="stepper"><button data-a="less" type="button" aria-label="Уменьшить объём"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><span class="takeShell"><input id="take" name="qty" inputmode="decimal" maxlength="11" value="${r.q/1000}" autocomplete="off"><span class="takeDisplay" aria-hidden="true">${splitBoard()}</span></span><button data-a="more" type="button" aria-label="Увеличить объём"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div></div>
  <div class="cut"><div id="tiles" aria-hidden="true" style="--wide:${Math.min(15,count||1)}">${Array.from({length:count},(_,i)=>`<i style="--n:${i%15};--rank:${Math.floor(i/15)*2+i%15}"></i>`).join('')}</div><div class="portion" aria-hidden="true" hidden><i></i></div>
@@ -3699,15 +3799,19 @@ function reviewLinks(j){
   return btn('review',`Проверить № ${k+1} · ${esc(r.actualPlace||r.place||'Участок не указан')} · ${vol(r.q,project.lines[j])}`,k,'blue reviewTarget');
  }).join('');
 }
-const events=(n,from=0)=>project.history.slice(from,from+n).map((k,j)=>`<button class="journalRow" data-a="eventInfo" data-id="${from+j}" title="Открыть запись журнала"><time>${dt(k.date)}</time><span>${esc(k.log)}</span><span aria-hidden="true">›</span></button>`).join('');
+const events=(n,from=0)=>project.history.slice(from,from+n).map((k,j)=>`<button class="journalRow" data-a="eventInfo" data-id="${from+j}" title="Открыть запись журнала"><time>${dt(k.date,k.time)}</time><span>${esc(k.log)}</span><span aria-hidden="true">›</span></button>`).join('');
 function journal(){let total=project.history.length,pages=Math.max(1,Math.ceil(total/5));journalPage=Math.min(journalPage,pages-1);return `<section class="box"><div class="between"><h2>${esc(project.name)}</h2><small>${words(total,'event')}</small></div><div class="pages">${journalPage?btn('newer','Новее'):''}<b>Страница ${journalPage+1} из ${pages}</b>${journalPage+1<pages?btn('older','Далее'):''}</div>${events(5,journalPage*5)||empty('Событий пока нет')}</section>`}
 document.addEventListener('click',e=>{
  const el=e.target.closest('[data-a]');if(!el)return;let a=el.dataset.a,j=Number(el.dataset.id);
  if(a==='older'||a==='newer'){const n=Math.max(0,journalPage+(a==='older'?1:-1));if(visits[cursor-1]?.page==='history'&&visits[cursor-1].journalPage===n)stepBack();else navigate('history',n);return}
  const row=(k,v)=>kv(k,esc(v||'Не указано'));
- if(a==='eventInfo'&&!field){let v=project.history[j];popup('Событие объекта',row('Дата события',dt(v.date))+row('Объект',project.name)+row('Заказчик',project.client)+row('Событие',v.log)+reportFields(v)+(v.detail?row(({bill:'Работа',accept:'Исполнитель',reject:'Исполнитель'})[v.op]||'Комментарий',v.detail):'')+eventAct(v))}
-  if(a==='leadInfo'&&owner){let v=s.leads[j];popup('Карточка заявки',row('Объект',v.name)+row('Заказчик',v.client)+row('Контакт',v.contact)+row('Этап',['Новая','Замер','Согласование','В работе'][v.status])+(v.manager?row('Ответственный',v.manager):'')+(v.budget?kv('Бюджет в файле',`<span data-money>${esc(v.budget)}</span>`):''))}
- if(a==='reportInfo'){let r=project.reports[j],l=project.lines[r.id];popup('Отчёт о работе',row('Работа',l.title)+row('Исполнитель',r.who)+row('Срок по смете',dt(l.date))+row('Дата сдачи',dt(r.date))+kv('Сдано',vol(r.q,l))+partLabel(r,l)+reportFields(r)+(r.a===null?kv('Статус','<span class=awaiting>На проверке у владельца</span>'):row('Проверено',dt(r.checked))+kv('Принято',r.a?`<span class=accepted>${vol(r.a,l)}</span>`:vol(0,l))+decisionNote(r,j,l))+(owner&&r.a===null?btn('review','Проверить',j,'blue'):owner&&r.a?actFor(j):''))}
+ if(a==='eventInfo'&&!field){
+  const v=project.history[j];
+  const fact=v.actual?row(v.op==='pay'?'Поступление':'Отметка акта',dt(v.actual.date,v.actual.time)):'';
+  popup('Событие объекта',row('Записано в CRM',dt(v.date,v.time))+fact+row('Объект',project.name)+row('Заказчик',project.client)+row('Событие',v.log)+reportFields(v)+(v.detail?row(({bill:'Работа',accept:'Исполнитель',reject:'Исполнитель'})[v.op]||'Комментарий',v.detail):'')+eventAct(v))
+ }
+  if(a==='leadInfo'&&owner){let v=s.leads[j];popup('Карточка заявки',row('Объект',v.name)+row('Заказчик',v.client)+row('Контакт',v.contact)+leadMoment(v)+row('Этап',['Новая','Замер','Согласование','В работе'][v.status])+(v.manager?row('Ответственный',v.manager):'')+(v.budget?kv('Бюджет в файле',`<span data-money>${esc(v.budget)}</span>`):''))}
+ if(a==='reportInfo'){let r=project.reports[j],l=project.lines[r.id];popup('Отчёт о работе',row('Работа',l.title)+row('Исполнитель',r.who)+row('Срок по смете',dt(l.date,l.time))+row('Дата сдачи',dt(r.date,r.time))+kv('Сдано',vol(r.q,l))+partLabel(r,l)+reportFields(r)+(r.a===null?kv('Статус','<span class=awaiting>На проверке у владельца</span>'):row('Проверено',dt(r.checked,r.checkedTime))+kv('Принято',r.a?`<span class=accepted>${vol(r.a,l)}</span>`:vol(0,l))+decisionNote(r,j,l))+(owner&&r.a===null?btn('review','Проверить',j,'blue'):owner&&r.a?actFor(j):''))}
 });
 
 // Local navigation contains no report text, customer data or form values.
@@ -3846,7 +3950,7 @@ const detailMark='<svg aria-hidden="true" viewBox="0 0 16 16" width="17" height=
 function assignment(l,compact=false){
  const who=compact?glyph('M4 21v-1a6 5 0 0 1 6-5h4a6 5 0 0 1 6 5v1M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0'):'';
  const when=compact?glyph('M7 2v4m10-4v4M3 10h18M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2M7 14h2m3 0h2m-7 3h2'):'';
- return `<span class="whoWhen"><span>${who}<span>Ответственный</span><strong>${esc(l.who)}</strong></span><span>${when}<span>Срок выполнения</span><strong>${dt(l.date)}</strong></span></span>`
+ return `<span class="whoWhen"><span>${who}<span>Ответственный</span><strong>${esc(l.who)}</strong></span><span>${when}<span>Срок выполнения</span><strong>${dt(l.date,l.time)}</strong></span></span>`
 }
 function workRow(l,j,v,brief=false){
  // In the estimate, accepted and planned quantities have their own help targets.
@@ -3862,7 +3966,7 @@ function workPanel(j){
  const v=info(project,j);
  const detailLots=returnBreakdown(project),areaFlags=returnAreaFlags(project),notes=v.all.slice().reverse().map(r=>{
   const state=r.a===null?'<span class=awaiting>На проверке</span>':r.a===r.q?'<span class=accepted>Принято</span>':decisionNote(r,reportIndex(project).positions.get(r),l,detailLots,areaFlags);
-  return `<div class="workNote"><small>${dt(r.date)} · ${vol(r.q,l)} · ${state}</small>${partLabel(r,l)}${reportFields(r)}${r.acceptanceNote?`<p>Примечание · ${esc(r.acceptanceNote)}</p>`:''}</div>`;
+  return `<div class="workNote"><small>${dt(r.date,r.time)} · ${vol(r.q,l)} · ${state}</small>${partLabel(r,l)}${reportFields(r)}${r.acceptanceNote?`<p>Примечание · ${esc(r.acceptanceNote)}</p>`:''}</div>`;
  }).join('');
  popup(esc(l.title),`${assignment(l)}<div class="explainRow"><b>Выполнение работы</b>${explain('progress','Как считаем прогресс?',`План: ${vol(l.qty,l)}. Сдано: ${vol(v.accepted+v.pending,l)}, из них принято ${vol(v.accepted,l)}. Объём на проверке виден на шкале, но пока не принят. План складывается из принятого объёма, объёма на проверке, остатка на доработке и того, что ещё не сдавали.`)}</div>${meter(v.accepted/l.qty,v.pending/l.qty)}
  <div class="workBreakdown">${kv('По плану',vol(l.qty,l))}${kv('Принято',v.accepted?`<span class=accepted>${vol(v.accepted,l)}</span>`:vol(0,l))}${kv('На проверке',v.pending?`<span class=awaiting>${vol(v.pending,l)}</span>`:vol(0,l))}${kv('На доработке',v.rework?`<span data-state="return">${vol(v.rework,l)}</span>`:vol(0,l))}${kv('Ещё не сдавали',vol(v.fresh,l))}${v.legacy?'<small>В старых отчётах вид сдачи не отмечали. Разбивка остатка приблизительная.</small>':''}
@@ -3876,11 +3980,14 @@ function planPanel(){
  ${kv('Смета',rub(st.plan))}${kv('Принято',rub(st.accepted))}${kv('Осталось принять',rub(st.plan-st.accepted))}
  <p>Доля по стоимости учитывает только принятые работы. ${volumeStatus()}</p>`);
 }
+function paymentRecorded(event){
+ return validClock(event?.time)?`<small>Внесено в CRM: ${dt(event.date,event.time)}</small>`:'';
+}
 function paymentPanel(j){
  const b=project.bills[j];if(field||!b)return;
  const paymentEvents=project.history.flatMap((event,id)=>event.op==='pay'&&event.serial===b.no?[id]:[]).reverse();
  popup('Оплата счёта № '+b.no,`<small>${billName(b)}</small>${meter((b.amount-amt(b))/b.amount,0,'payment')}
- ${kv('Выставлено',rub(b.amount))}${kv('Оплачено',booked(b.amount-amt(b),'green'))}${kv('Остаток',booked(amt(b),'warn'))}${b.payments.map((p,n)=>kv(dt(p.date)+' '+esc(p.memo)+(p.operationId?'<small>Операция '+esc(p.operationId)+'</small>':'')+(p.operationId&&paymentEvents[n]!==undefined?btn('eventInfo','Событие в журнале',paymentEvents[n],'plain'):''),rub(p.cash))).join('')}
+ ${kv('Выставлено',rub(b.amount))}${kv('Оплачено',booked(b.amount-amt(b),'green'))}${kv('Остаток',booked(amt(b),'warn'))}${b.payments.map((p,n)=>kv(dt(p.date,p.time)+' '+esc(p.memo)+paymentRecorded(project.history[paymentEvents[n]])+(p.operationId?'<small>Операция '+esc(p.operationId)+'</small>':'')+(p.operationId&&paymentEvents[n]!==undefined?btn('eventInfo','Событие в журнале',paymentEvents[n],'plain'):''),rub(p.cash))).join('')}
  ${amt(b)&&owner&&!pendingFor(b.no)?btn('pay','Новое поступление',j,'blue'):''}`);
  dialog.dataset.helpBill=String(j);
 }
@@ -3913,6 +4020,7 @@ const helpFields={
  checklist:'Напишите, какие места следует проверить при приёмке.',
  cash:'Введите полученную сумму. Копейки отделите запятой.',
  when:'Укажите дату фактического события из документа.',memo:'Например, укажите номер платёжного поручения.',
+ time:'Формат 24 ч: 0930 или 18:45.',
  price:'Цена за одну единицу в рублях, до двух знаков после запятой.',unit:'В этой единице указывают план, сдачу и приёмку. Цена задана за одну такую единицу.',
  qty:'Укажите объём в единицах работы, до трёх знаков после запятой.',who:'От этого выбора зависит, у кого появится задача.',date:'Плановый срок выполнения этой работы.',
  reason:'Укажите, что и где исправить.',
@@ -4041,7 +4149,7 @@ function helpMeaning(e){
   return helpMetrics[m]||'Показатель выбранного объекта.';
  }
  if(e.matches('.share'))return 'Учтённые поступления делим на общую сумму выставленных счетов объекта.';
- if(e.matches('.context'))return txt.includes('Сегодня')?'Дата по часам устройства.':'Заказчик выбранного объекта. Сверьте перед записью.';
+ if(e.matches('.context'))return txt.includes('Сегодня')?'Местные дата и время по часам устройства.':'Заказчик выбранного объекта. Сверьте перед записью.';
  if(e.matches('.list>div'))return txt.includes('Принято')?'Объём, подтверждённый приёмкой.':'По смете'===e.querySelector('small')?.textContent?'Плановый объём в единицах этой работы.':'Плановый объём строки умножен на цену за единицу.';
  if(e.matches('.unbilled h2,.unbilled+section h2'))return e.closest('.unbilled')?helpMetrics.free:helpMetrics.billed;
  if(e.matches('.queue .tag'))return 'По этим отчётам ещё требуется решение о приёмке.';
@@ -4934,7 +5042,7 @@ function editWork(k,id,rate){
  <div class="pair">${inp('qty','Объём',k?k.qty/1000:'')}${fieldKey('unit',k?.unit||rate?.unit||'м²')}</div>
  <div class="costLine">${inp('price','Цена за единицу, ₽',k?k.price/100:rate?rate.price/100:'')}<b id="result" aria-live="polite"></b></div>
  ${fieldKey('who',k?.who||project.lines.find(l=>people.includes(l.who))?.who||(cabinetOnline?'':people[0])||'Выберите прораба')}
- ${fieldKey('date',due)}</div>`,k?'edit':'line',id,k?'Сохранить изменения':'Добавить в смету');
+ ${fieldKey('date',due)}${timeField('Время выполнения',k?.time)}</div>`,k?'edit':'line',id,k?'Сохранить изменения':'Добавить в смету');
  const form=dialog.querySelector('form'),heading=dialog.querySelector('h2');
  if(form.elements.who.value==='Выберите прораба'){form.elements.who.value='';form.elements.who.defaultValue=''}
  const picker=document.createElement('section');picker.className='subPicker';picker.hidden=true;form.after(picker);
@@ -5010,6 +5118,12 @@ function sheetEngine(){
  const check=(v,m)=>{if(!v)throw Error(m)};
  const limit='Слишком большая таблица. Разделите её на части: до 500 позиций, 1 500 строк и 100 столбцов на листе.';
  const col=j=>j<26?String.fromCharCode(65+j):col(Math.floor(j/26)-1)+col(j%26);
+ // SheetJS supplies spreadsheet wall time as UTC components, not an instant to shift.
+ function sheetDate(cell){
+  const iso=cell.v.toISOString(),format=(cell.z||'').replace(/"[^"]*"|\\./g,'');
+  const timed=iso.slice(11,19)!=='00:00:00'||/h/i.test(format);
+  return iso.slice(0,10)+(timed?' '+iso.slice(11,16):'');
+ }
  function guardZip(bytes){
   const d=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),u=i=>d.getUint16(i,true),v=i=>d.getUint32(i,true),bad='Книга повреждена или защищена. Пересохраните копию в XLSX без пароля.';
   let end=d.byteLength-22;while(end>=Math.max(0,d.byteLength-65557)&&v(end)!==0x06054b50)end--;
@@ -5041,7 +5155,7 @@ function sheetEngine(){
     const c=sh[address];if(address[0]==='!'||!c||(!c.f&&!clean(c.v)))continue;
     const {r,c:j}=XLSX.utils.decode_cell(address);check(r>=0&&r<1500&&j>=0&&j<100&&++totalCells<=65000,limit);
     if(!indices.has(r))indices.set(r,{n:r+1,v:[],hidden:!!sh['!rows']?.[r]?.hidden});
-    const val=c.f?'='+c.f:c.t==='e'||c.t==='b'?'#Ошибка':c.t==='d'?c.v.toISOString().slice(0,10):c.t==='n'&&/[%$€£¥]|USD|EUR|GBP/i.test(c.z||'')?'#Проверьте валюту или процент':c.v;
+    const val=c.f?'='+c.f:c.t==='e'||c.t==='b'?'#Ошибка':c.t==='d'?sheetDate(c):c.t==='n'&&/[%$€£¥]|USD|EUR|GBP/i.test(c.z||'')?'#Проверьте валюту или процент':c.v;
     check(clean(val).length<=3000,'Слишком длинная ячейка '+address);indices.get(r).v[j]=val;
    }
    return {name,rows:[...indices.values()].sort((a,b)=>a.n-b.n),hidden:!!b.Workbook?.Sheets?.[i]?.Hidden};
@@ -5178,7 +5292,12 @@ function sheetEngine(){
  const canonical=v=>norm(v).replace(/\./g,'').replace(/\s/g,'').replace('²','2').replace('³','3').replace(/^штук[аи]?$/,'шт');
  const identity=l=>JSON.stringify([norm(l.title),canonical(l.unit)]);
  const exact=l=>JSON.stringify([identity(l),l.qty,l.price]);
- function iso(s){let t=clean(s).replace(/^(\d\d)[.\/](\d\d)[.\/](\d{4})$/,'$3-$2-$1');check(/^\d{4}-\d\d-\d\d$/.test(t)&&t>='1900-01-01'&&!isNaN(Date.parse(t))&&new Date(t).toISOString().slice(0,10)===t,'Укажите дату не ранее 01.01.1900 в формате ДД.ММ.ГГГГ');return t}
+ function dueDate(s){
+  const parts=clean(s).split(/(?:\s+|T)/);
+  const date=parts[0].replace(/^(\d\d)[.\/](\d\d)[.\/](\d{4})$/,'$3-$2-$1');
+  check(parts.length<=2&&validDay(date)&&parts[1]!=='','Укажите дату не ранее 01.01.1900 в формате ДД.ММ.ГГГГ, при необходимости добавьте ЧЧ:ММ');
+  return {date,...optionalTime(parts[1])};
+ }
  function review(q,lines,rates,locked=[]){
   const {map:m,mode,rows,head,h}=q,priceOnly=mode==='rates',errors=[],items=[],audit=[],notes=[],dupes=[],dest=priceOnly?rates:lines;
   const required=priceOnly?['title','unit','price']:['title','unit','qty','price'];let total=0,sums=0,checkedTotals=0,delta=0,section=0,sectionStart=0,matched=0,defaultWho=0,defaultDate=0;
@@ -5249,8 +5368,8 @@ function sheetEngine(){
     const price=moneyNumber(get('price'),2,'Цена'),line={title:label,unit,price};let value=0;
     if(!priceOnly){
      const qty=moneyNumber(get('qty'),3,'Объём');value=cost(qty,price);check(value>0&&value<=1e11,'Сумма строки вне диапазона сметы');
-     const who=clean(get('who'))||q.who,date=iso(clean(get('date'))||q.date);check(who&&who.length<=60&&!/^[=+@]/.test(who),'Уточните имя прораба');
-     Object.assign(line,{qty,who,date});if(!clean(get('who')))defaultWho++;if(!clean(get('date')))defaultDate++;
+     const who=clean(get('who'))||q.who;check(who&&who.length<=60&&!/^[=+@]/.test(who),'Уточните имя прораба');
+     Object.assign(line,{qty,who},dueDate(clean(get('date'))||q.date));if(!clean(get('who')))defaultWho++;if(!clean(get('date')))defaultDate++;
      if(m.amount>=0){
       const amt=clean(get('amount')),expr=amt.toUpperCase().replace(/[\s$]/g,''),a=col(m.qty)+n,b=col(m.price)+n;
       if(expr==='='+a+'*'+b||expr==='='+b+'*'+a){formulas++;notes.push({n,msg:'Объём × цена: сумма рассчитана заново, без запуска формулы.'})}
@@ -5267,6 +5386,7 @@ function sheetEngine(){
     if(replace>=0&&!priceOnly){
      if(!clean(get('who'))){line.who=dest[replace].who;defaultWho--}
      if(!clean(get('date'))){line.date=dest[replace].date;defaultDate--}
+     if(!line.time&&line.date===dest[replace].date&&dest[replace].time)line.time=dest[replace].time;
     }
     total+=value;section+=value;delta+=value-(replace<0||priceOnly?0:cost(dest[replace].qty,dest[replace].price));items.push({line,n,replace,original:replace<0?null:dest[replace]});matched+=replace>=0?1:0;
    }catch(e){problem(n,e.message)}
@@ -5284,6 +5404,7 @@ function sheetEngine(){
  return {propose,book,csv,review,keys,fields,col,csvQty,dealCSV,totalCell};
 }
 const Smart=sheetEngine();
+
 // Commit only after a fresh reconciliation. Keep one undo until the next business edit.
 function smartReceipt(){
  const u=s.smartUndo;if(!u||(!u.rates&&u.site!==s.index))return '';
@@ -5437,7 +5558,7 @@ function openEstimate(){
     <p>В файле · ${esc(c.from||'пусто')}</p><p>После правки · ${esc(c.to||'пусто')}</p>
     ${q.decisions[c.n]==='ignore'?'<small>Строка исключена</small>':`<button type="button" data-fix="${c.n}">Изменить правку</button>`}</div>`).join(''),'Исправления');
   if(extra.length)pagesOf($('#auditList'),extra,list=>list.map(v=>`<p>${v.n} · ${esc(v.msg)}${q.decisions[v.n]==='ignore'?` <button type="button" data-restore="${v.n}">Вернуть</button>`:''}</p>`).join(''),'Проверка строк');
-  if(r.items.length)pagesOf($('#parsedRows'),r.items,list=>list.map(({n,line:l,original:o})=>`<details class="importLine"><summary><b>${esc(l.title)}</b><b data-money>${rates?rub(l.price):rub(cost(l.qty,l.price))}</b><span data-money>${rates?'За единицу: '+esc(l.unit):vol(l.qty,l)+' × '+rub(l.price)}</span></summary><p>Строка ${n} · ${esc(sheet.name)}</p>${o?`<p data-money>Было: ${rates?'':vol(o.qty,o)+' × '}${rub(o.price)}</p>`:''}${rates?'':`<p>${esc(l.who)} · до ${dt(l.date)}</p>`}<div class="rowBtns" data-n="${n}"><button type="button" data-fix="${n}">Исправить</button><button type="button" data-action="ignore">Исключить</button></div></details>`).join(''),'Позиции');
+  if(r.items.length)pagesOf($('#parsedRows'),r.items,list=>list.map(({n,line:l,original:o})=>`<details class="importLine"><summary><b>${esc(l.title)}</b><b data-money>${rates?rub(l.price):rub(cost(l.qty,l.price))}</b><span data-money>${rates?'За единицу: '+esc(l.unit):vol(l.qty,l)+' × '+rub(l.price)}</span></summary><p>Строка ${n} · ${esc(sheet.name)}</p>${o?`<p data-money>Было: ${rates?'':vol(o.qty,o)+' × '}${rub(o.price)}</p>`:''}${rates?'':`<p>${esc(l.who)} · до ${dt(l.date,l.time)}</p>`}<div class="rowBtns" data-n="${n}"><button type="button" data-fix="${n}">Исправить</button><button type="button" data-action="ignore">Исключить</button></div></details>`).join(''),'Позиции');
   if(complete&&!forceMap){last=JSON.stringify(r);submit.textContent=rates?'Сохранить расценки':r.matched?'Обновить смету':'Добавить в смету';bar.style.display='';bar.hidden=false;submit.disabled=false}
   prepareHelp(box);dialog.scrollTop=0;
  }
@@ -5618,8 +5739,8 @@ function billName(b){const rows=b.paper.rows;return esc(rows[0].title)+(rows.len
 function openItems(){return project.reports.flatMap((r,id)=>r.amount>0&&!billMap.has(id)?[id]:[])}
 function pendingBills(){const ids=openItems(),u=project.draft;
  return `<section class="box unbilled"><div class="between"><h2 data-money>Можно выставить · ${rub(st.accepted-st.billed)}</h2>${ids.length>1?btn('bundle','Собрать акт','','blue'):''}</div>
- ${u?`<div class="entry"><div class="grow"><b>Черновик от ${dt(u.date)}</b><small>${words(u.ids.length,'position')} · без номера</small></div>${btn('resumeBill','Продолжить')}</div>`:''}
- ${ids.map(j=>{const r=project.reports[j],l=project.lines[r.id];return `<div class="entry"><div class="grow"><b>${esc(l.title)}</b><small>${(r.acceptedPlace||r.place)?esc(r.acceptedPlace||r.place)+' · ':''}${vol(r.a,l)} · <span data-money>${rub(r.amount)}</span> · ${dt(r.checked)}</small></div>${btn('bill','Акт и счёт',j,'blue')}</div>`}).join('')||empty('Нет принятых работ без счёта')}</section>`
+ ${u?`<div class="entry"><div class="grow"><b>Черновик от ${dt(u.date,u.time)}</b><small>${words(u.ids.length,'position')} · без номера</small></div>${btn('resumeBill','Продолжить')}</div>`:''}
+ ${ids.map(j=>{const r=project.reports[j],l=project.lines[r.id];return `<div class="entry"><div class="grow"><b>${esc(l.title)}</b><small>${(r.acceptedPlace||r.place)?esc(r.acceptedPlace||r.place)+' · ':''}${vol(r.a,l)} · <span data-money>${rub(r.amount)}</span> · ${dt(r.checked,r.checkedTime)}</small></div>${btn('bill','Акт и счёт',j,'blue')}</div>`}).join('')||empty('Нет принятых работ без счёта')}</section>`
 }
 function docButtons(){return `<div class="docTools">${btn('print',glyph('M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1')+'Печать / PDF','','blue')}</div>`}
 function sheetMarkup(d,invoice=false,preview=false){
@@ -5646,16 +5767,16 @@ function sheetMarkup(d,invoice=false,preview=false){
  <div class="signatureBlock"><div class="signatureRef"${moneyMark}>${invoice?'Счёт':'Акт'} № ${d.no} · ${amountPrint(d.amount)} ₽</div><div class="signatures">${sign('seller',invoice?'Выставил':'Сдал · подрядчик')}${invoice?'':sign('buyer','Принял · заказчик')}</div></div></section>
  </article>`;
 }
-function paperStateText(b){const last=b.events?.at(-1);return b.paper.legacy?'Архив · в старой записи нет всех реквизитов':last?paperTitles[last.stage]+' · '+dt(last.when):'Нет отметки о подписании'}
+function paperStateText(b){const last=b.events?.at(-1);return b.paper.legacy?'Архив · в старой записи нет всех реквизитов':last?paperTitles[last.stage]+' · '+dt(last.when,last.time):'Нет отметки о подписании'}
 function paperStatusPanel(id){
  const b=project.bills[id],options=paperOptions(b);if(field||!options.length)return;
- popup('Статус акта № '+b.no,`<p>Запишите уже состоявшееся событие. CRM не отправляет документы и не ставит электронную подпись. Отметка не меняет счёт.</p><label>Что произошло<select name="stage">${options.map(k=>`<option value="${k}">${paperTitles[k]}</option>`).join('')}</select></label>`+inp('when','Когда',day(),'date')+inp('reference','Письмо, реестр или место хранения оригинала','','text',180),'paperEvent',id,'Записать в журнал',btn('act','К акту',id));
+ popup('Статус акта № '+b.no,`<p>Запишите уже состоявшееся событие. CRM не отправляет документы и не ставит электронную подпись. Отметка не меняет счёт.</p><label>Что произошло<select name="stage">${options.map(k=>`<option value="${k}">${paperTitles[k]}</option>`).join('')}</select></label>`+inp('when','Дата события',day(),'date')+timeField('Время события')+inp('reference','Письмо, реестр или место хранения оригинала','','text',180),'paperEvent',id,'Записать в журнал',btn('act','К акту',id));
 }
 function printDoc(a,b){
  if(field||!b)return;const j=project.bills.indexOf(b),invoice=a==='doc';
  let paper;try{paper=sheetMarkup(b.paper,invoice)}catch(e){return toast(e.message)}
  popup((invoice?'Счёт':'Акт')+' № '+b.no,`<div class="docBar">${btn(invoice?'act':'doc',invoice?'К акту':'К счёту',j)}${docButtons()}</div>
- <p class="docHint">${invoice?'По этому счёту '+(amt(b)?'осталось получить '+rub(amt(b)):'всё оплачено')+'. Остаток не меняет исходный счёт.':'Выпущен '+dt(b.date)+'. Подписи и фактические даты стороны ставят на бумаге.'}</p>${!invoice?`<div class="paperLog"><div class="between"><strong>${paperStateText(b)}</strong>${paperOptions(b).length?btn('paperState','Внести отметку',j):''}</div>${b.events?.length?`<details><summary>История акта</summary>${b.events.map(v=>`<p>${dt(v.when)} · ${paperTitles[v.stage]}<br>${esc(v.reference)}</p>`).join('')}</details>`:''}</div>`:''}${paper}`);
+ <p class="docHint">${invoice?'По этому счёту '+(amt(b)?'осталось получить '+rub(amt(b)):'всё оплачено')+'. Остаток не меняет исходный счёт.':'Выпущен '+dt(b.date,b.time)+'. Подписи и фактические даты стороны ставят на бумаге.'}</p>${!invoice?`<div class="paperLog"><div class="between"><strong>${paperStateText(b)}</strong>${paperOptions(b).length?btn('paperState','Внести отметку',j):''}</div>${b.events?.length?`<details><summary>История акта</summary>${b.events.map(v=>`<p>${dt(v.when,v.time)} · ${paperTitles[v.stage]}<br>${esc(v.reference)}</p>`).join('')}</details>`:''}</div>`:''}${paper}`);
  dialog.dataset.kind='document';
 }
 // Only the paper goes to the printer. A modal top layer can otherwise clip long tables.
@@ -5686,7 +5807,7 @@ function createPair(id){
  const input=(key,label,type='text')=>inp(key,label,settings[key]||'',type,180);
  const party=(k,title)=>`<details ${s.local&&!project.profile?'open':''}><summary>${title} · ${esc(settings[k])}</summary><div class="formPair">${input(k,'Наименование или ФИО *')}${input(k+'Place','Адрес стороны')}${input(k+'Inn','ИНН'+(k==='seller'&&s.local?' *':''))}${input(k+'Kpp','КПП, если есть')}${input(k+'Post','Должность или статус *')}${input(k+'Name','ФИО подписанта *')}${input(k+'Basis','Основание полномочий')}</div></details>`;
  const taxes=[['','Выберите вариант'],['none','Без НДС'],...['0','5','7','10','22'].map(x=>[x,'Включён в цену · '+x+'%'])];
- const pick=all.map(j=>{const r=project.reports[j],l=project.lines[r.id],clarify=areaIds.includes(j);return `<label class="itemPick"><input type="checkbox" name="picked" value="${j}" ${ids.includes(j)?'checked':''}><span><b>${esc(l.title)}</b><small>№ ${j+1} · ${(r.acceptedPlace||r.place)?(clarify?'Исходный участок: ':'')+esc(r.acceptedPlace||r.place)+' · ':''}${dt(r.checked)} · ${vol(r.a,l)} по <span data-money>${rub(l.price)}</span>${r.a<r.q?' · исключено '+vol(r.q-r.a,l):''}</small></span><strong data-money>${rub(r.amount)}</strong></label>${clarify?`<fieldset class="placeApproval issueArea" data-issue-area="${j}" ${ids.includes(j)?'':'hidden disabled'}><legend>Участок для акта · отчёт № ${j+1}</legend><small>В прежней приёмке участок этой части не подтверждён. Укажите место для нового документа.${owner?'':' Перед выпуском его должен проверить владелец.'}</small><label>Где выполнен принятый объём<textarea name="issuePlace_${j}" data-issue-place="${j}" rows="2" maxlength="260" placeholder="Например, ванная у окна">${esc(savedAreas.get(j)||'')}</textarea></label><label class="confirmArea"><input type="checkbox" name="issueConfirm_${j}" data-issue-confirm="${j}" value="yes" ${owner?'':'disabled'}><span>Подтверждаю участок отчёта № ${j+1} для нового акта</span></label><small>Уточнение сохранится с новым документом. Прежняя запись приёмки останется в истории.</small></fieldset>`:''}`}).join('');
+ const pick=all.map(j=>{const r=project.reports[j],l=project.lines[r.id],clarify=areaIds.includes(j);return `<label class="itemPick"><input type="checkbox" name="picked" value="${j}" ${ids.includes(j)?'checked':''}><span><b>${esc(l.title)}</b><small>№ ${j+1} · ${(r.acceptedPlace||r.place)?(clarify?'Исходный участок: ':'')+esc(r.acceptedPlace||r.place)+' · ':''}${dt(r.checked,r.checkedTime)} · ${vol(r.a,l)} по <span data-money>${rub(l.price)}</span>${r.a<r.q?' · исключено '+vol(r.q-r.a,l):''}</small></span><strong data-money>${rub(r.amount)}</strong></label>${clarify?`<fieldset class="placeApproval issueArea" data-issue-area="${j}" ${ids.includes(j)?'':'hidden disabled'}><legend>Участок для акта · отчёт № ${j+1}</legend><small>В прежней приёмке участок этой части не подтверждён. Укажите место для нового документа.${owner?'':' Перед выпуском его должен проверить владелец.'}</small><label>Где выполнен принятый объём<textarea name="issuePlace_${j}" data-issue-place="${j}" rows="2" maxlength="260" placeholder="Например, ванная у окна">${esc(savedAreas.get(j)||'')}</textarea></label><label class="confirmArea"><input type="checkbox" name="issueConfirm_${j}" data-issue-confirm="${j}" value="yes" ${owner?'':'disabled'}><span>Подтверждаю участок отчёта № ${j+1} для нового акта</span></label><small>Уточнение сохранится с новым документом. Прежняя запись приёмки останется в истории.</small></fieldset>`:''}`}).join('');
  const note=(k,t)=>`<label>${t}<textarea name="${k}" maxlength="550">${esc(settings[k])}</textarea></label>`;
  popup('Акт и счёт',`<div class="compose"><p>Выберите принятые работы. Номер появится только после выпуска. Поля со звёздочкой обязательны.</p>${pick}
  <div class="draftTotal" aria-live="polite" data-money></div>
@@ -5899,7 +6020,7 @@ function sectionSummary(){
  }else if(page==='money'){
   title='Открытых счетов: '+project.bills.filter(b=>amt(b)).length;sub='Без счёта: '+rub(st.accepted-st.billed);
  }else if(page==='history'){
-  title='Сегодня: '+words(project.history.filter(e=>e.date===day()).length,'event');sub='Всего: '+words(project.history.length,'event');
+  title=todayEvents(day());sub='Всего: '+words(project.history.length,'event');
  }else if(page==='clients'){
   title='Без объекта: '+s.leads.filter(l=>l.site==null).length;sub='В работе: '+s.leads.filter(l=>l.site!=null).length;
  }else return;
@@ -6226,6 +6347,14 @@ if(!legacyPanel.showModal){
  document.addEventListener('keydown',e=>{if(legacyPanel.open&&e.key==='Escape')dismissSheet()});
 }
 const dialog=$('dialog'),inp=(n,label,v='',type='text',limit=70)=>`<label>${label}<input name="${n}" value="${esc(v)}" type="${type}" ${['qty','price','cash'].includes(n)?'inputmode="decimal"':''} maxlength="${limit}"></label>`,memo=(n,t)=>`<label>${t}<textarea name="${n}" maxlength="260"></textarea></label>`;
+function timeField(label,value){
+ // The OS time picker may use AM/PM. Four digits also work on numeric keyboards.
+ return `<label class="timeField">${label} · необязательно<input name="time" type="text" inputmode="numeric" autocomplete="off" placeholder="ЧЧ:ММ" value="${validClock(value)?value:''}"></label>`;
+}
+dialog.addEventListener('input',e=>{
+ const input=e.target;
+ if(input.name==='time'&&!e.inputType?.startsWith('delete')&&/^\d{4}$/.test(input.value))input.value=input.value.slice(0,2)+':'+input.value.slice(2);
+});
 function popup(title,body,op='',id=-1,label='Сохранить',extra=''){
  dialog.classList.remove('choosing');
  const content=op&&label!==null?`<form data-op="${op}" data-id="${id}">${body}<div role="alert" id="error"></div><div class="actions">${extra}<button type="submit" class="blue">${label}</button></div></form>`:body;
@@ -6272,7 +6401,7 @@ case 'fullDue':{
 }
 case 'pay':{
  if(!b||pendingFor(b.no)){toast('Нужна сверка. Перейдите в «Финансы».');return}
- popup('Оплата счёта № '+b.no,'<div data-pay-summary>'+paymentSummary(b)+'</div><small>Отметьте уже полученные деньги. Запись не переводит средства.</small>'+inp('cash','Получено, ₽',cabinetOnline?'':amt(b)/100)+btn('fullDue','Весь остаток',id)+'<div class="cashCheck" id="result" aria-live="polite"></div>'+inp('when','Дата поступления',day(),'date')+inp('memo','Основание платежа'+(cabinetOnline?' *':''),'','text',180),'pay',id,cabinetOnline?'Записать поступление':'Записать платёж');break
+ popup('Оплата счёта № '+b.no,'<div data-pay-summary>'+paymentSummary(b)+'</div><small>Отметьте уже полученные деньги. Запись не переводит средства.</small>'+inp('cash','Получено, ₽',cabinetOnline?'':amt(b)/100)+btn('fullDue','Весь остаток',id)+'<div class="cashCheck" id="result" aria-live="polite"></div>'+inp('when','Дата поступления',day(),'date')+timeField('Время поступления')+inp('memo','Основание платежа'+(cabinetOnline?' *':''),'','text',180),'pay',id,cabinetOnline?'Записать поступление':'Записать платёж');break
 }
 case 'paperState':paperStatusPanel(id);break;case 'doc':case 'act':printDoc(a,b);break;
 case 'print':window.print();break;
@@ -6304,6 +6433,10 @@ dialog.addEventListener('input',e=>{if(e.target.name==='acceptedPlace'||e.target
  }if(dialog.dataset.kind==='upload')return;if($('#error'))$('#error').textContent='';preview()});dialog.addEventListener('submit',e=>{e.preventDefault();let f=e.target,op=f.dataset.op;if(f.dataset.stale||writing)return;if(op==='upload'){f.commitSheet?.();return}if(op==='pair'){f.processPair();return}try{change({...Object.fromEntries(new FormData(f)),op,id:+f.dataset.id,raw},({convert:'lines',reset:'home',site:'lines',line:'lines',report:'reports',accept:'reports',reject:'reports',pay:'money',paperEvent:'money'})[op]||page)}catch(err){$('#error').textContent=err.message}});
 document.addEventListener('change',e=>{let el=e.target;if(el.id==='site'){s.index=+el.value;navigate(field?'lines':'home')}if(el.id==='role'&&!cabinetOnline){role=el.value;navigate('home',0,true)}if(el.id==='person'){if(dialog.open)dialog.close();person=el.value;freshRoot();draw()}});
 matchMedia('(max-width:830px)').addEventListener('change',()=>{stopRoute();if(s)draw()});startPage();
+document.addEventListener('visibilitychange',syncClock);
+window.addEventListener('pageshow',syncClock);
+window.addEventListener('pagehide',()=>clearTimeout(minuteTimer));
+syncClock();
 const demos={'Битрикс24':`ID;Название сделки;Контакт;Стадия сделки;Товар;Количество;Единица;Цена
 310;Берёзовая · дом 7;Софья К.;Договор;Штукатурка;80;м²;920
 310;Берёзовая · дом 7;Софья К.;Договор;Покраска;50;м²;450
