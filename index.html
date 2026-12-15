@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline';style-src 'unsafe-inline';font-src data:;worker-src blob:;base-uri 'none';form-action 'none'"><title>Из кнопки · объёмный переход CRM</title><style>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline';style-src 'unsafe-inline';font-src data:;worker-src blob:;base-uri 'none';form-action 'none'"><title>Объекты и расчёты · CRM</title><style>
 @font-face {
   font-family: 'Manrope';
   font-style: normal;
@@ -134,7 +134,6 @@ form[data-op=accept],form[data-op=reject]{margin-top:12px;gap:15px;grid-template
 @keyframes frameUp{from{transform:translateY(12px);opacity:.2}to{transform:none;opacity:1}}
 @keyframes ink{from{opacity:.15}to{opacity:1}}
 @keyframes loadValue{from{transform:scaleX(.04)}to{transform:scaleX(1)}}
-@keyframes tabChange{from{transform:translate(var(--dx),var(--dy))}to{transform:none}}
 @keyframes sheetUp{from{transform:translateY(56px);opacity:.32}to{transform:none;opacity:1}}
 @keyframes paperOpen{from{transform:translateY(8px) scale(.98);opacity:.6}to{transform:none;opacity:1}}
 @keyframes painted{from{background-color:#d6f5e9}to{background-color:transparent}}
@@ -145,7 +144,6 @@ form[data-op=accept],form[data-op=reject]{margin-top:12px;gap:15px;grid-template
  :root[data-motion=show] .trace .walls path,:root[data-motion=show] .trace .measure path{stroke-dasharray:1;animation:blueLine .74s .05s cubic-bezier(.32,0,.2,1) both}
  :root[data-motion=show] .trace .measure{animation:ink .3s .42s both}
  :root[data-motion=show] .trace+div .track i{animation:loadValue .65s .1s var(--ease) both}
- :root:not([data-motion=off]) .routeMove:before{animation:tabChange .26s var(--ease)}
  :root:not([data-motion=off]) dialog[open]{animation:paperOpen .22s var(--ease)}
  :root:not([data-motion=off]) dialog[open]::backdrop{animation:ink .18s ease-out}
  :root:not([data-motion=off]) .changed{animation:painted .85s ease-out}
@@ -428,6 +426,16 @@ dialog.fallback:not([open]){display:none}dialog.fallback[open]{display:block;pos
   #helpText[data-panel]:not([hidden]){padding:4px 10px;line-height:1.25}
   #helpText[data-panel][data-tight]:not([hidden]){padding-block:2px}
  }
+}
+
+@media screen and (max-width:830px) {
+  [data-hold-tip], [data-help-current], button {
+    -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
+  }
+  input,textarea,[contenteditable=true]{-webkit-touch-callout:default;-webkit-user-select:text;user-select:text}
+  .holdSettings{display:grid;gap:4px}
+  :root .holdSettings #holdChoice{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+  :root .holdSettings #holdChoice input{width:20px;min-height:20px;height:20px;margin:0;accent-color:var(--cash)}
 }
 @media screen{
 html:root[data-theme]{min-height:100%;min-height:100vh;background-repeat:no-repeat;background-size:100% 100%}
@@ -1547,33 +1555,9 @@ html:root[data-theme]{min-height:100%;min-height:100vh;background-repeat:no-repe
   }
 }
 
-@media screen and (prefers-reduced-motion:no-preference) {
-  :root:not([data-motion=off]) #app nav .routeMove[aria-current=page] .keyFace {
-    animation:helmSeat .2s var(--close);
-  }
-  :root:not([data-motion=off]) #app nav .routeMove[aria-current=page] svg {
-    animation:helmIcon .24s var(--close);
-  }
-  @keyframes helmSeat {
-    from { opacity:.75; transform:translateY(2px) }
-    to { opacity:1; transform:none }
-  }
-  @keyframes helmIcon {
-    from { transform:scale(.8) }
-    55% { transform:scale(1.12) }
-    to { transform:none }
-  }
-}
-
 @media screen {
   /* Transforms must never grow the horizontal scroll range. */
   #app { overflow-x:clip }
-  /* Below the fixed menu (z=3), above only the moving page. */
-  .panFilm {
-    position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;
-    -webkit-backdrop-filter:blur(1.6px);backdrop-filter:url(#panX);
-  }
-  :root:not([data-motion=show]) .panFilm { display:none }
 }
 @media screen and (prefers-reduced-motion:no-preference) {
   :root[data-motion=medium] main .observeArt.inFrame { animation:helmSketch .32s var(--close) backwards }
@@ -1645,6 +1629,27 @@ html:root[data-theme]{min-height:100%;min-height:100vh;background-repeat:no-repe
     }
   }
 }
+
+.departingPane :is(.glint,.observeArt *,.drafting *),#cloth .glint{animation:none!important}
+@media screen{
+ .estimate.longEstimate>.list:nth-child(n+10){
+  content-visibility:auto;contain-intrinsic-block-size:auto 155px;overflow-clip-margin:8px
+ }
+}
+@media screen and (max-width:830px){
+ .estimate.longEstimate>.list:nth-child(n+10){contain-intrinsic-block-size:auto 320px}
+}
+/* The full graphics run only once, at their final scale. Keep numbers,
+   frames and button gradients, skip subpixel shadows under moving glyphs. */
+#cloth main .rubMark svg{filter:none!important}
+:root[data-theme=night] #cloth main :is(.box,.stats){background-image:none!important}
+/* Switching the persistent keys changes paint-only properties. Commit those
+   once while the page moves; hover lift and the glyph highlight still run. */
+#app>aside:has(+ #cloth) nav :is(.keySurface,.keyInk){transition-property:transform!important}
+.departingPane .meter.lit .glint::before{animation-play-state:paused!important}
+#app .fromDock .dial *{animation:none!important}
+#app .departingPane .dial .arc{stroke:url(#prev-balancePaid)}
+#app .departingPane .balanceDue{stroke:url(#prev-balanceDue)}
 /* Sizes belong to the screen, not the issued A4 document. Derive text locally:
    enlarging the root would also scale legacy spacing, icons and fixed menus. */
 @media screen {
@@ -1854,13 +1859,10 @@ html:root[data-theme]{min-height:100%;min-height:100vh;background-repeat:no-repe
  :root:not([data-motion=off]) body #app aside :is(.settingsKey,#switch-role):hover{transform:translateY(-2px)}
 }
 @media screen and (max-width:830px) and (prefers-reduced-motion:no-preference){
- :root[data-motion=show] body #app nav .active.routeMove .keyFace::after{animation:cursorSlide .18s var(--close)}
- @keyframes cursorSlide{from{transform:translateX(var(--dx))}to{transform:none}}
  :root:not([data-motion=off]):not([data-help-choosing]) body :is(main,dialog,aside) button:not(nav button):active{
   transform:translateY(1px) scale(.985);transition:transform 80ms ease-out;
  }
  :root:not([data-motion=off]) body #app aside nav button:active .keySurface{transition:transform 80ms ease-out}
- :root[data-motion=calm] #app nav .routeMove .keyFace,:root[data-motion=calm] #app nav .routeMove svg{animation-duration:.12s!important}
 }
 @media screen {
   /* Shared by the estimate and the shorter list on the overview. */
@@ -2111,13 +2113,6 @@ html:root[data-theme]{min-height:100%;min-height:100vh;background-repeat:no-repe
   }
  }
 }
-
-.departingPane *,#cloth main *{transition:none!important;will-change:auto!important}
-.departingPane *,#cloth .glint{animation:none!important}
-#cloth .observeArt *,#cloth .drafting *{animation-play-state:paused!important}
-#app .fromDock .dial *{animation:none!important}
-#app .departingPane .dial .arc{stroke:url(#prev-balancePaid)}
-#app .departingPane .balanceDue{stroke:url(#prev-balanceDue)}
 </style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;overflow:hidden;pointer-events:none">
  <defs>
   <path id="rbBody" fill-rule="evenodd" d="M13 3H44C63 3 75 13.8 75 31.7C75 49.2 62.5 61 44 61H29V68H60V80H29V99H13V80H3V68H13V61H3V47H13ZM29 18V47H43C53.6 47 59 41.1 59 32C59 23.3 53 18 43 18Z"/>
@@ -2747,7 +2742,11 @@ return {batch,assumedUnits,unresolved,ignored:h.filter((t,j)=>!used.has(j)),mapp
 
 // No auto-fallback from a failed local server to the sample DB.
 const cabinetOnline=false;
-const key='sail.study:construction:demo:motion:1';
+// Keep the hosted RC6 demo in its own storage. Never merge the older demo
+// on the same origin with it, or change the keys of an offline copy.
+const demoPrefix=!cabinetOnline&&window.location?.protocol==='https:'&&
+ window.location.pathname.startsWith('/construction-crm-demo/')?'sail.study:':'';
+const key=demoPrefix+'construction:demo:motion:1';
 let s,stored=true,role='owner',page='home',project,st,field,owner,person='',timer,stamp,billMap,revision,appKey,writing=false,storageProblem='';
 function ready(){draw();wireNavigation();sheetControls()}
 function startPage(){
@@ -3041,7 +3040,7 @@ function draw(){if(!s?.sites.length)return workStart();project=s.sites[s.index];
  <div class="row"><span class="context">Заказчик: <b>${esc(project.client)}</b></span><span class="context">Сегодня: <b>${dt(day())}</b></span>${phone?settingsKey(true):''}</div></header>
  ${databaseStrip()}${stored?'':'<p class="note">${esc(storageProblem)}</p>'}
  <div class="heading"><h1>${page==='home'?'Обзор объекта':title(page)}</h1>${tools}</div>${({home,lines,reports,money,clients,history:journal})[page]()}</main></div>`);
- if(!phone)$('aside .end').prepend($('.roleDock'));
+ if(!phone&&!sameRail)$('aside .end').prepend($('.roleDock'));
  $('nav .active')?.setAttribute('aria-current','page');
  if(page==='home'&&owner)$('main .grid>div:last-child')?.insertAdjacentHTML('beforeend',deadlines());
  mountChoices();liftPlan();observeBars();sectionSummary();surface()
@@ -3068,7 +3067,7 @@ function invoiceSplit(b){
 }
 const metrics=()=>`<div class="stats${[st.plan,st.paid,st.accepted,st.due].some(v=>nf(v/100).length>9)?' largeMoney':''}">${[['Смета',st.plan],['Принято',st.accepted],['Оплачено',st.paid],['К оплате по счетам',st.due]].map(([k,v],j)=>`<div data-metric="${['plan','accepted','paid','due'][j]}"><small data-money-label>${k}</small><b data-money class="${!v?'':j===3?'warn':j===2?'green':''}${nf(v/100).length>7?' denseNumber':''}">${nf(v/100)} <span class="currency">${v?rubMark:'₽'}</span></b></div>`).join('')}</div>`;
 function home(){let un=st.accepted-st.billed;return briefActions()+metrics()+`<div class="grid"><div><div class="hero box">${art()}<div><button type="button" class="planRow plain" data-a="planInfo" aria-haspopup="dialog"><small>Принято по стоимости</small>${meter(st.plan?st.accepted/st.plan:0,0,'plan')}<small data-money>По стоимости осталось ${rub(st.plan-st.accepted)} · ${volumeStatus()}</small></button></div></div>${owner?`<section class="box queue"><div class="between"><h2>Приёмка работ</h2>${st.waiting?tag(words(st.waiting,'report')+' на проверке','wait'):''}</div>${st.waiting>6?btn('reports','Все отчёты · '+st.waiting+' на проверке'):''}${reportRows(true)||empty('Новых отчётов на проверку нет.')}</section>`:''}<section class="box"><div class="between"><h2>Работы на объекте</h2>${owner?btn('lines','Вся смета','','plain'):''}</div>${project.lines.slice(0,owner?8:project.lines.length).map((l,j)=>{let v=info(project,j);return `<div class="entry workEntry">${workRow(l,j,v)}${reviewLinks(j)}</div>`}).join('')||empty('Смета пока пуста')}</section></div><div><section class="box settle">${infoHeading('settle','Расчёты с заказчиком',`Принято на ${rub(st.accepted)}. Из этой суммы уже выставлено ${rub(st.billed)}. Остаток без счёта — ${rub(un)}. Долг заказчика считаем только по выставленным счетам.`)}${kv('Принято без счёта',rub(un))}${kv('Выставлено',rub(st.billed))}${kv('Получено',booked(st.paid,'green'))}${st.billed?`<small class=share>Оплачено ${percent(st.paid/st.billed)} от выставленной суммы</small>`:''}<div class="space">${btn('money',un?'Выставить счёт':'Счета и платежи','','blue')}</div></section><section class="box"><h2>Последние события</h2>${events(4)}${btn('history','Весь журнал','','plain')}</section></div></div>`}
-function lines(){return (owner?smartReceipt():'')+(field?'':metrics())+`<section class="box estimate${field?' fieldEstimate':''}"><div class="between"><h2>${field?'Мои работы':'Смета и сроки'}</h2>${owner?btn('csv',saveMark+'CSV','','export'):''}</div>${project.lines.map((l,j)=>{if(field&&l.who!==person)return '';let v=info(project,j);return `<div class="list"><div>${workRow(l,j,v,true)}</div><div class="workPlan"><small>По смете</small><b>${vol(l.qty,l)}</b></div><div class="workTaken"><small>Принято</small><b>${vol(v.accepted,l)}</b></div><div class="workCost">${field?'':`<small data-money>${rub(l.price)} / ${esc(l.unit)}</small><b data-money>${rub(cost(l.qty,l.price))}</b>`}</div><div class="actions">${v.accepted===l.qty?'<span class="workDone">Всё принято</span>':''}${reviewLinks(j)}${v.left&&assignedWork(l)?btn('send',v.rework&&!v.fresh?'Сдать повторно':'Сдать',j,'blue'):''}${owner&&!v.all.length?btn('edit',assignedWork(l)?'Изменить':'Назначить прораба',j,'editKey'):''}</div></div>`}).join('')||empty('Нет работ. Владелец может добавить их в смету.')}</section>`}
+function lines(){return (owner?smartReceipt():'')+(field?'':metrics())+`<section class="box estimate${project.lines.length>=24?' longEstimate':''}${field?' fieldEstimate':''}"><div class="between"><h2>${field?'Мои работы':'Смета и сроки'}</h2>${owner?btn('csv',saveMark+'CSV','','export'):''}</div>${project.lines.map((l,j)=>{if(field&&l.who!==person)return '';let v=info(project,j);return `<div class="list"><div>${workRow(l,j,v,true)}</div><div class="workPlan"><small>По смете</small><b>${vol(l.qty,l)}</b></div><div class="workTaken"><small>Принято</small><b>${vol(v.accepted,l)}</b></div><div class="workCost">${field?'':`<small data-money>${rub(l.price)} / ${esc(l.unit)}</small><b data-money>${rub(cost(l.qty,l.price))}</b>`}</div><div class="actions">${v.accepted===l.qty?'<span class="workDone">Всё принято</span>':''}${reviewLinks(j)}${v.left&&assignedWork(l)?btn('send',v.rework&&!v.fresh?'Сдать повторно':'Сдать',j,'blue'):''}${owner&&!v.all.length?btn('edit',assignedWork(l)?'Изменить':'Назначить прораба',j,'editKey'):''}</div></div>`}).join('')||empty('Нет работ. Владелец может добавить их в смету.')}</section>`}
 // Reports are appended. Both shortcuts and cards use the original indices, newest first.
 function visibleReportIds(pending,limit=Infinity){
  const ids=[];
@@ -3232,35 +3231,35 @@ function briefActions(){
 }
 
 // Proposal: a cutaway on opening, a quantity diagram and traceable outcomes.
-const prefsKey='sail.study:construction:motion:choice1', root=document.documentElement;
+const prefsKey=demoPrefix+'construction:motion:choice1', root=document.documentElement;
 const quietOS=matchMedia('(prefers-reduced-motion: reduce)');
 let choice='auto', lastPlan=null;
 const motionTiers=['calm','medium','show'];
-let autoTier=2,slowRuns=0,smoothRuns=0,frameProbe=0,transit=null,shutter=null;
+let autoTier=2,slowRuns=0,smoothRuns=0,frameProbe=0,transit=null;
 try{choice=cabinetOnline?root.dataset.motion:localStorage.getItem(prefsKey)}catch{}
 function motionLevel(preference){
  if(quietOS.matches)return 'off';
  return preference==='auto'?motionTiers[autoTier]:preference;
 }
 function stopProbe(){if(frameProbe)cancelAnimationFrame(frameProbe);frameProbe=0}
-// Dock study. Move the actual new section as a single perspective plane.
+// Move the actual new section as a single perspective plane.
 // The previous section is parked inert until covered. No page capture,
-// no network, no duplicated controls, no per-frame script or hit-blocking veil.
-let slowSheet=new URLSearchParams(location.search).has('slow'),sheet=null,pendingSheet=null;
-if(parent!==window)window.addEventListener('message',e=>{
- if(e.source===parent&&['cloth:slow','cloth:normal'].includes(e.data))slowSheet=e.data==='cloth:slow';
-});
+// no duplicate IDs, no per-frame script or hit-blocking veil.
+let sheet=null,pendingSheet=null;
 function clearSheet(){
  const s=sheet;
  if(!s)return;
  sheet=null;
  for(const a of s.animations)a.cancel();
- s.back.remove();s.space.remove();s.shade.remove();
- s.host.removeAttribute('id');s.host.removeAttribute('style');
+ s.main.inert=false;
+ s.resize?.disconnect();s.back.remove();s.space.remove();s.shade.remove();
+ s.host.classList.remove('fromDock');s.host.removeAttribute('id');s.host.removeAttribute('style');
  if(s.saved===null)s.main.removeAttribute('style');else s.main.setAttribute('style',s.saved);
+ if(s.pin)returnToLine(s.main,s.pin);
+ resumeDecor();
 }
 for(const type of ['resize','pagehide','beforeprint','wheel','pointerdown','keydown']){
- window.addEventListener(type,clearSheet,{capture:true,passive:true});
+ window.addEventListener(type,stopRoute,{capture:true,passive:true});
 }
 
 // Solve the four corners exactly. Unlike translate+scale or an aperture, a
@@ -3276,13 +3275,13 @@ function sheetProjection(w,h,[a,b,c,d]){
  ].join(',')})`;
 }
 function sheetPath(source,dest,edge,full){
- const side=edge==='left',up=edge==='bottom',w=dest.w,h=dest.h,depth=side?w:h,span=side?h:w;
+ const up=edge==='bottom',w=dest.w,h=dest.h,depth=h,span=w;
  const cx=source.left+source.width/2-dest.x,cy=source.top+source.height/2-dest.y;
  // Inscribe the *whole first frame* in the pressed key, not in the rail.
- const scale=Math.min((source.width-10)/w,(source.height-(side?16:10))/h,.18);
- const seed=side?cx:up?h-cy:cy,centre=side?cy:cx;
+ const scale=Math.min((source.width-10)/w,(source.height-10)/h,.18);
+ const seed=up?h-cy:cy,centre=cx;
  const start=seed-depth*scale/2;
- const point=(u,v)=>side?[u,v]:[v,up?h-u:u];
+ const point=(u,v)=>[v,up?h-u:u];
  const mix=(a,b,q)=>a+(b-a)*q;
  const ease=q=>{q=Math.max(0,Math.min(1,q));return q*q*(3-2*q)};
  const frames=[],count=full?32:18;
@@ -3303,22 +3302,42 @@ function sheetPath(source,dest,edge,full){
   const high=lead-span*front/2,low=lead+span*front/2;
   const tilt=skew*.52;
   const A=point(near,top),B=point(far+tilt,high),C=point(far-tilt,low),D=point(near,bottom);
-  const corners=side?[A,B,C,D]:up?[B,C,D,A]:[A,D,C,B];
+  const corners=up?[B,C,D,A]:[A,D,C,B];
   frames.push({offset:t,transform:i===count?'none':sheetProjection(w,h,corners)});
  }
  return frames;
 }
-function sheetArea(rect,nav,edge){
+function sheetArea(rect,nav,edge,width,height){
  const x=edge==='left'?rect.left:0;
  const y=Math.max(0,rect.top,edge==='top'?nav.bottom:0);
- const bottom=edge==='bottom'?nav.top:innerHeight;
- return {x,y,w:root.clientWidth-x,h:bottom-y};
+ const bottom=edge==='bottom'?nav.top:height;
+ return {x,y,w:width-x,h:bottom-y};
 }
+// The selected route changes, but the physical keys need not be recreated.
+// Only the shell markup is compared. Never cache project data or a page.
+let railIdentity='',sameRail=false;
 function mountPages(markup){
  const app=$('#app'),prev=pendingSheet;
- if(!prev){app.innerHTML=markup;return}
- // Do not detach either section for the effect. Reparenting made the
- // browser lay out and paint both long pages a second time on every click.
+ const split=markup.indexOf('</aside>')+8;
+ // syncTheme updates the existing switch and label in place.
+ const rail=markup.slice(0,split).replace('class="active"','class=""')
+  .replace(/id="theme"[^>]*>[\s\S]*?<\/button>/,'');
+ const aside=app.querySelector(':scope>aside');
+ const next=aside?.querySelector(`nav [data-a="${page}"]`);
+ const slot=app.querySelector(':scope>.pageSlot');
+ sameRail=!!(next&&slot&&rail===railIdentity);
+ railIdentity=rail;
+ if(sameRail){
+  const previous=aside.querySelector('nav .active');
+  if(previous!==next){
+   previous?.classList.remove('active');previous?.removeAttribute('aria-current');
+   next.classList.add('active');
+  }
+ }
+ if(!prev){
+  if(sameRail)slot.outerHTML=markup.slice(split);else app.innerHTML=markup;
+  return;
+ }
  const back=prev.back,r=prev.rect;
  back.className='departingPane';back.inert=true;back.setAttribute('aria-hidden','true');
  back.style.cssText=`position:fixed;top:${r.top}px;left:0;width:${prev.width}px;z-index:1;pointer-events:none;overflow-anchor:none`;
@@ -3329,27 +3348,131 @@ function mountPages(markup){
   const id=el.getAttribute('fill').slice(5,-1);
   if(back.querySelector('#prev-'+CSS.escape(id)))el.setAttribute('fill',`url(#prev-${id})`);
  }
- app.querySelector('aside').remove();
- back.insertAdjacentHTML('beforebegin',markup);
+ if(!sameRail)aside?.remove();
+ back.insertAdjacentHTML('beforebegin',sameRail?markup.slice(split):markup);
  app.querySelector('.pageSlot').classList.add('fromDock');
 }
-function presentSheet(source,main,prev,level){
- const full=level==='show',phone=innerWidth<=830,nav=$('nav').getBoundingClientRect();
- const edge=phone?(nav.top<innerHeight/2?'top':'bottom'):'left';
- const r=main.getBoundingClientRect(),d=sheetArea(r,nav,edge);
- if(d.w<100||d.h<95||source.width<18||source.height<18||source.bottom<0||source.top>=innerHeight){
-  prev.back.remove();return;
+
+// Measure before changing the tree. On a top-to-top switch the page origin,
+// visible width and rail are already known. Avoid a synchronous layout of a
+// whole estimate only to detach it and lay it out again. Restored scroll
+// positions and changing layouts use their real, clamped measurements.
+function prepareSheet(old,y){
+ const rect=old.getBoundingClientRect();
+ const nav=$('nav').getBoundingClientRect();
+ const width=root.clientWidth,scroll=window.scrollY;
+ return {back:old.parentElement,rect,nav,width,scroll,phone:innerWidth<=830,height:innerHeight,
+   texture:root.dataset.theme==='night'?getComputedStyle(root).backgroundImage:'none',
+   fast:!scroll&&!y&&typeof ResizeObserver==='function'&&width===innerWidth};
+}
+
+// ScrollY alone is not stable: a skipped row above the viewport can acquire
+// its real height when it approaches the screen. Remember only an existing
+// numeric line key and its offset. No row data or DOM is kept in history.
+function estimatePin(){
+ if(page!=='lines'||!window.scrollY)return;
+ const list=$('.pageSlot .longEstimate');
+ if(!list)return;
+ if(sheet?.pin)return sheet.pin;
+ const rows=list.children;
+ let lo=1,hi=rows.length;
+ while(lo<hi){
+  const mid=(lo+hi)>>1;
+  if(rows[mid].getBoundingClientRect().bottom<=105)lo=mid+1;else hi=mid;
  }
- const old=sheetArea(prev.rect,nav,edge);
- const frames=sheetPath(source,d,edge,full);
+ const row=rows[lo],id=row?.querySelector('.workRow')?.dataset.id;
+ if(!id||!/^\d+$/.test(id))return;
+ const top=row.getBoundingClientRect().top;
+ if(top<innerHeight)return {id,top};
+}
+let unpin=null;
+function returnToLine(main,pin,watch=true){
+ if(!pin||!main)return;
+ const row=main.querySelector(`.longEstimate .workRow[data-id="${pin.id}"]`)?.closest('.list');
+ if(!row)return;
+ const align=()=>{
+  const dy=row.getBoundingClientRect().top-pin.top;
+  if(Math.abs(dy)>.51)window.scrollBy(0,Math.round(dy));
+ };
+ align();
+ if(!watch||typeof ResizeObserver!=='function')return;
+ // A single layout can resolve more than one set of skipped rows. Correct
+ // those before paint; never keep following a line once the user interacts.
+ unpin?.();
+ let frame,remaining=3;
+ const observer=new ResizeObserver(()=>{
+  if(!row.isConnected||sheet){release();return}
+  align();
+ });
+ const release=()=>{
+  observer.disconnect();cancelAnimationFrame(frame);
+  if(unpin===release)unpin=null;
+ };
+ const settle=()=>{if(--remaining)frame=requestAnimationFrame(settle);else release()};
+ unpin=release;observer.observe(main);frame=requestAnimationFrame(settle);
+}
+
+// Lift the live section from the pressed surface. The rail stays in place.
+function desktopFrames(key,d,full){
+ const {w,h}=d,cy=key.top+key.height/2-d.y;
+ const initial=Math.min((key.height-16)/h,(key.width-12)/w,.17);
+ const x0=key.left+key.width/2-d.x-initial*w/2;
+ const exit=.182;
+ const ease=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+ const frames=[];
+ for(let i=0;i<=40;i++){
+  const t=i/40,leave=ease(t/exit);
+  // On the rail the opening can only grow along the selected row.
+  // Once clear, both sides grow together instead of stretching the type.
+  const f=Math.max(0,(t-exit+.024)/(1-exit+.024));
+  const open=1-(1-f)**3.6*(1+3.6*f);
+  const a=Math.sin(Math.PI*open);
+  const s=initial+(1-initial)*open;
+  const x=x0*(1-leave)+a*w*.029;
+  const y=cy*(1-open)+h*.5*open-a*13;
+  const width=w*s,height=h*s;
+  if(full&&i!==0&&i!==40){
+   // A slight lift towards the viewer. Vertical edge ratio stays below 1.09.
+   const tilt=.041*a,dy=Math.min(h*.013,10)*a;
+   const left=height*(1-tilt)/2,right=height*(1+tilt)/2;
+   const corners=[[x,y-left+dy],[x+width,y-right-dy],
+                  [x+width,y+right-dy],[x,y+left+dy]];
+   frames.push({offset:t,transform:sheetProjection(w,h,corners)});
+  }else{
+   frames.push({offset:t,transform:i===40?'none':`translate3d(${x}px,${y-height/2}px,0) scale(${s})`});
+  }
+ }
+ return frames;
+}
+function desktopSurface({host,shade},spin,dark){
+ // Keep the incoming page opaque instead of blending two full-size images.
+ host.style.borderRadius='22px';
+ host.style.boxShadow=`inset 0 0 0 1px ${dark?'#d6ecff52':'#fff'},0 2px 5px #09132333,0 17px 42px -10px ${dark?'#000a':'#0d203d4a'}`;
+ for(const ink of $('nav .active').querySelectorAll('.keyInk,svg')){
+  spin(ink,'desk-ink',[{opacity:.04},{offset:.08,opacity:.08},{offset:.21,opacity:1},{opacity:1}]);
+ }
+ shade.style.background=dark?'#0e1013':'#dce4ee';
+ spin(shade,'desk-depth',[{opacity:0},{offset:.33,opacity:.59},{offset:.64,opacity:.89},{opacity:.95}]);
+}
+function presentSheet(source,main,prev,level){
+ const fast=prev.fast&&sameRail;
+ const full=level==='show',phone=prev.phone,nav=fast?prev.nav:$('nav').getBoundingClientRect();
+ const viewportHeight=prev.height;
+ const edge=phone?(nav.top<viewportHeight/2?'top':'bottom'):'left';
+ const r=fast?prev.rect:main.getBoundingClientRect(),d=sheetArea(r,nav,edge,fast?prev.width:root.clientWidth,viewportHeight);
+ if(d.w<100||d.h<95||source.width<18||source.height<18||source.bottom<0||source.top>=viewportHeight){
+  prev.back.remove();main.parentElement.classList.remove('fromDock');return;
+ }
+ const old=sheetArea(prev.rect,nav,edge,prev.width,viewportHeight);
+ const frames=phone?sheetPath(source,d,edge,full):desktopFrames(source,d,full);
  const slab=(box,z)=>`position:fixed;left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${box.h}px;z-index:${z};overflow:clip;transform-origin:0 0;overflow-anchor:none;pointer-events:none`;
  const host=main.parentElement,space=document.createElement('div'),back=prev.back;
  const shade=document.createElement('div');
  const dark=root.dataset.theme==='night';
- const texture=dark?getComputedStyle(root).backgroundImage:'none';
+ const texture=prev.texture;
  const color=dark?'#101011':'#f3f6fb';
  const animations=[];
- const duration=(full?(phone?342:386):(phone?245:275))*(slowSheet?4.5:1);
+ const duration=phone?(full?342:245):(full?320:240);
  const spin=(node,id,steps)=>{
   const a=node.animate(steps,{id,duration,fill:'both',easing:'linear'});
   animations.push(a);return a;
@@ -3366,51 +3489,66 @@ function presentSheet(source,main,prev,level){
   host.id='cloth';
   const shadow=phone?'0 6px 15px -5px #07142766':'0 13px 29px -5px #0008';
   const rim=dark?'#bfdbef70':'#ffffffef';
-  host.style.cssText=slab(d,5)+`;background-color:${color};background-image:${texture};background-size:${d.w+d.x}px ${innerHeight}px;background-position:${-d.x}px ${-d.y}px;contain:strict;will-change:transform;box-shadow:inset 0 0 0 1px ${rim},${shadow};border-radius:${phone?16:20}px`;
-  main.style.cssText=`margin:0!important;position:relative;top:${r.top-d.y}px;pointer-events:auto`;
+  host.style.cssText=slab(d,5)+`;background-color:${color};background-image:${texture};background-size:${d.w+d.x}px ${viewportHeight}px;background-position:${-d.x}px ${-d.y}px;contain:strict;will-change:transform;box-shadow:inset 0 0 0 1px ${rim},${shadow};border-radius:${phone?16:20}px`;
+  main.inert=true;
+  main.style.cssText=`margin:0!important;position:relative;top:${r.top-d.y}px;pointer-events:none`;
+  if(fast){
+   const ro=new ResizeObserver(entries=>{
+    ro.disconnect();
+    const size=entries[0]?.borderBoxSize?.[0];
+    if(size&&sheet?.host===host)space.style.height=size.blockSize+'px';
+   });
+   sheet.resize=ro;ro.observe(main);
+  }
+  if(prev.scroll&&!fast&&d.y>0){
+   // The header may be visible again after leaving a scrolled estimate.
+   back.style.clipPath=`inset(${Math.max(0,d.y-prev.rect.top)}px 0 0)`;
+   shade.style.top=d.y+'px';shade.style.height=d.h+'px';
+  }
   const a=spin(host,'sheet-projection',frames);
   // A solid colour quad recedes behind the window. The outgoing controls
   // stay painted in place instead of changing brightness in a single cut.
-  spin(shade,'sheet-shade',[{opacity:0},{offset:.38,opacity:.38},{opacity:.66}]);
+  if(!phone)desktopSurface(sheet,spin,dark);else spin(shade,'sheet-shade',[{opacity:0},{offset:.38,opacity:.38},{opacity:.66}]);
   // Seat the thumbnail on a clear key, not on top of half a word.
-  for(const ink of document.querySelectorAll('nav .active :is(.keyInk,svg)')){
+  if(phone)for(const ink of document.querySelectorAll('nav .active :is(.keyInk,svg)')){
    spin(ink,'sheet-key',[{opacity:0},{offset:.095,opacity:0},{offset:.26,opacity:1},{opacity:1}]);
   }
   const restore=()=>{if(sheet?.host===host)clearSheet()};
   a.finished.then(restore,restore);
  }catch(e){clearSheet();throw e}
 }
-function routeMotion(to,y=0){
+function routeMotion(to,y=0,pin){
  const started=performance.now();
  stopRoute();
  const from=page,old=$('main'),target=$('nav [data-a="'+to+'"]');
  if(choice==='auto')root.dataset.motion=motionLevel(choice);
  const level=root.dataset.motion;
  const animate=old&&target&&old.animate&&from!==to&&level!=='off'&&!quietOS.matches&&!document.hidden;
- // The hovered surface may be lifted. Measure the destination key BEFORE draw
- // destroys the nav, never the previous active button or the edge of the bar.
+ // Measure the lifted surface before draw changes the active button.
  const source=animate&&(target.querySelector('.keySurface')||target).getBoundingClientRect();
  const prev=animate&&level!=='calm'&&old.parentElement.classList.contains('pageSlot')&&
-  {back:old.parentElement,rect:old.getBoundingClientRect(),nav:$('nav').getBoundingClientRect(),width:root.clientWidth};
+  prepareSheet(old,y);
  pendingSheet=prev;
  try{page=to;draw()}finally{pendingSheet=null}
- window.scrollTo(0,y);
+ if(!prev?.fast||!sameRail)window.scrollTo(0,y);
  const main=$('main'),button=$('nav .active');
- if(!animate||!main||!button||page!==to){if(prev)prev.back.remove();return}
+ if(pin&&page==='lines')returnToLine(main,pin,!prev);
+ if(!animate||!main||!button||page!==to){if(prev){prev.back.remove();main?.parentElement.classList.remove('fromDock');resumeDecor()}return}
  if(level==='calm'){
   transit=main.animate([{opacity:.86},{opacity:1}],{id:'sheet-calm',duration:95});
   transit.onfinish=e=>{if(transit===e.target)transit=null};
- }else if(prev)presentSheet(source,main,prev,level);
+ }else if(prev){
+  presentSheet(source,main,prev,level);
+  if(sheet)sheet.pin=pin;else{if(pin)returnToLine(main,pin);resumeDecor()}
+ }
  measureTransition(started);
+ if(prev?.fast&&sameRail)return 0;
 }
 
 function stopRoute(){
- clearSheet();
+ clearSheet();unpin?.();
  stopProbe();
  transit?.cancel();transit=null;
- if(shutter){
-  shutter.cancel();shutter.effect.target.remove();shutter=null;
- }
 }
 function setMotion(x){
  stopRoute();
@@ -3419,7 +3557,7 @@ function setMotion(x){
  root.dataset.motion=motionLevel(choice);
  if(root.dataset.motion==='off'&&document.getAnimations)document.getAnimations().forEach(a=>a.cancel());
 }
-setMotion(slowSheet || (parent!==window && !choice) ? "show" : choice);
+setMotion(choice);
 quietOS.addEventListener('change',()=>{setMotion(choice);refreshSample()});
 document.addEventListener('visibilitychange',()=>{
  root.toggleAttribute('data-background',!!document.hidden);
@@ -3467,6 +3605,7 @@ function art(sample=false){
 }
 function focusChange(el,from,to,ms){if(el&&root.dataset.motion!=='off'&&el.animate)el.animate([from,to],{duration:ms,easing:'cubic-bezier(.16,1,.3,1)'})}
 function markResult(op,id){
+  if(sheet)stopRoute();
  const sel={accept:`[data-report="${id}"]`,reject:`[data-report="${id}"]`,report:`[data-report="${project.reports.length-1}"]`,bill:`[data-bill="${project.bills.length-1}"]`,pay:`[data-bill="${id}"]`,next:`[data-lead="${id}"]`,lead:`[data-lead="0"]`}[op];
  const row=sel&&$(sel);if(!row)return;
  if(row.getBoundingClientRect().bottom>innerHeight-90)row.scrollIntoView({block:'center',behavior:'auto'});
@@ -3534,7 +3673,7 @@ function reviewMath(f,byButton=false){
 
 }
 
-const nightKey='sail.study:construction:warm-preview:appearance';
+const nightKey=demoPrefix+'construction:warm-preview:appearance';
 let forcedTheme;
 try{forcedTheme=cabinetOnline?root.dataset.theme:localStorage.getItem(nightKey)}catch{}
 function syncTheme(){
@@ -3581,35 +3720,35 @@ function recordVisit(push=false,panel=false){
  try{history[push?'pushState':'replaceState']({crm:navSession,cursor,panel},'')}
  catch{nativeNav=false} // Some viewers block History on local documents.
 }
-function snapshot(){return {page,journalPage,y:window.scrollY,site:s.index,role,person}}
+function snapshot(y=window.scrollY){return {page,journalPage,y,site:s.index,role,person}}
 function freshRoot(){
  tabPositions.clear();navSession++;cursor=0;visits.length=0;visits.push(snapshot());recordVisit();
 }
 function switchTab(to){
  // Restore only deliberate tab switches. Links, completed operations and new sites start at the top.
  if(to===page&&journalPage===0){window.scrollTo(0,0);return}
- tabPositions.set(page,{y:window.scrollY,num:journalPage});
+ tabPositions.set(page,{y:window.scrollY,num:journalPage,pin:estimatePin()});
  const dest=to===page?null:tabPositions.get(to);
- navigate(to,dest?.num||0,false,dest?.y||0);
+ navigate(to,dest?.num||0,false,dest?.y||0,dest?.pin);
 }
-function navigate(to,num=0,reset=false,y=0){
+function navigate(to,num=0,reset=false,y=0,pin){
  const wasOpen=dialog.open;
  if(wasOpen)dialog.close();
  if(reset||wasOpen||visits[cursor].site!==s.index)tabPositions.clear();
  const different=to!==page||num!==journalPage||visits[cursor].site!==s.index;
  if(reset){freshRoot()}
  else if(different){
-  visits[cursor].y=window.scrollY;
+  visits[cursor].y=window.scrollY;visits[cursor].pin=estimatePin();
   visits.length=++cursor;
   recordVisit(!wasOpen);
  }else if(wasOpen)returnFromSheet();
- journalPage=num;routeMotion(to,y);visits[cursor]=snapshot();
+ journalPage=num;const position=routeMotion(to,y,pin);visits[cursor]={...snapshot(position),pin};
 }
 function revisit(i){
  const v=visits[i];if(!v||role!==v.role||!s.sites[v.site])return;
  if(s.index!==v.site||person!==v.person)tabPositions.clear();
  cursor=i;s.index=v.site;person=v.person;journalPage=v.journalPage;
- routeMotion(v.page,v.y);
+ routeMotion(v.page,v.y,v.pin);
 }
 function stepBack(){
  if(!cursor)return;
@@ -3750,6 +3889,7 @@ const barObserver=typeof IntersectionObserver==='function'?new IntersectionObser
  for(const entry of entries)entry.target.classList.toggle('lit',entry.isIntersecting);
 }):null;
 function observeBars(){
+ if(pendingSheet){barObserver?.disconnect();return}
  if(!barObserver){$('nav').classList.add('lit');return}
  barObserver.disconnect();barObserver.observe($('nav'));
  document.querySelectorAll('.pageSlot main .meter.inProgress').forEach(el=>barObserver.observe(el));
@@ -3960,6 +4100,90 @@ let touchHelp=helpCoarse.matches||navigator.maxTouchPoints>0;
 const helpWatch=new MutationObserver(()=>{
  if(activeHelp&&(!activeHelp.isConnected||activeHelp.closest('[hidden]')||!bubble.isConnected))hideHelp();
 });
+// A tap never waits for the hold threshold. Reuse the existing single-tap
+// inspection guard for pointerup, touchend, click, label and form activation.
+const holdScreen=matchMedia('(max-width:830px)'),holdChoice=demoPrefix+'construction:help-key:1',holdMs=460;
+let waitTip=null,showHelpKey=false;
+try{showHelpKey=localStorage.getItem(holdChoice)==='on'}catch{}
+function holdAvailable(){
+ return holdScreen.matches&&typeof PointerEvent==='function'&&(touchHelp||navigator.maxTouchPoints>0);
+}
+function cancelTip(){
+ if(!waitTip)return;
+ clearTimeout(waitTip.timer);
+ waitTip.origin.removeAttribute('data-hold-tip');
+ waitTip=null;
+}
+function openTip(g){
+ if(g!==waitTip)return;
+ cancelTip();
+ if(document.hidden||inspecting||helpPress||!g.n.isConnected||g.n.closest('[inert],[hidden]'))return;
+ if(helpModal.open&&!helpModal.contains(g.n))return;
+ const text=helpMeaning(g.n);
+ if(!text)return;
+ helpPress={id:g.id,n:g.n,x:g.x,y:g.y,time:g.time,swipe:true,held:true};
+ helpFinger=true;
+ showHelp(g.n,text,'tap');
+}
+function startTip(e,n){
+ if(!n||e.pointerType!=='touch'||!e.isPrimary||!holdAvailable()||helpPress)return;
+ if(e.target.closest('input,textarea,select,a[href],[contenteditable]:not([contenteditable=false]),[inert],#holdChoice,#helpText'))return;
+ const origin=e.target.closest(helpTargets);
+ if(!origin||origin.closest('.departingPane')||!helpMeaning(n))return;
+ const g={id:e.pointerId,x:e.clientX,y:e.clientY,n,origin,time:e.timeStamp};
+ waitTip=g;
+ origin.setAttribute('data-hold-tip','');
+ g.timer=setTimeout(()=>openTip(g),holdMs);
+}
+function typePanel(run,text){
+ // Inline runs can begin after a bold caption and wrap mid-sentence. Move
+ // a small cover, not the words or their container. The accessibility text
+ // is already complete and the cover cannot intercept touches.
+ if(bubble.scrollHeight>bubble.clientHeight+1||matchMedia('(forced-colors:active)').matches||
+    !CSS.supports('clip-path','polygon(0 0,100% 0,0 100%)'))return;
+ const range=document.createRange();range.selectNodeContents(run);
+ const lines=Array.from(range.getClientRects()).filter(r=>r.height&&r.width);
+ if(!lines.length||lines.length>6)return;
+ const box=bubble.getBoundingClientRect(),x=box.left+bubble.clientLeft,y=box.top+bubble.clientTop;
+ const mask=document.createElement('i'),steps=[];
+ mask.setAttribute('aria-hidden','true');
+ mask.style.cssText=`position:absolute;inset:0;pointer-events:none;clip-path:inset(0 100% 0 0);background:${getComputedStyle(bubble).backgroundColor}`;
+ for(let i=0;i<lines.length;i++){
+  const r=lines[i],top=Math.max(0,Math.floor(r.top-y-1));
+  const bottom=i+1<lines.length?Math.round((r.bottom+lines[i+1].top)/2-y):bubble.clientHeight;
+  const clip=at=>`polygon(${at}px ${top}px,100% ${top}px,100% 100%,0 100%,0 ${bottom}px,${at}px ${bottom}px)`;
+  steps.push({clipPath:clip(Math.floor(r.left-x)),offset:i/lines.length,easing:`steps(${Math.max(1,Math.round(r.width/8))},end)`},
+             {clipPath:clip(Math.ceil(r.right-x)+1),offset:(i+1)/lines.length});
+ }
+ bubble.append(mask);
+ helpEffect=mask.animate(steps,{id:'help-typing',duration:Math.min(510,Math.max(210,text.length*8)),fill:'backwards'});
+ helpEffect.onfinish=helpEffect.oncancel=()=>mask.remove();
+}
+function holdSettings(){
+ if(!holdAvailable())return '';
+ return `<div class="holdSettings"><small>Удерживайте кнопку или показатель, чтобы увидеть пояснение. Для поля удерживайте его название.</small>
+  <label id="holdChoice"><input type="checkbox" ${showHelpKey?'checked':''}> Показывать кнопку «?»</label></div>`;
+}
+function bindHoldChoice(tuner){
+ const input=tuner.querySelector('#holdChoice input');
+ if(!input)return;
+ input.addEventListener('change',()=>{
+  showHelpKey=input.checked;
+  try{localStorage.setItem(holdChoice,showHelpKey?'on':'off')}catch{toast('Выбор действует до перезагрузки')}
+  syncHelpSwitch();
+ });
+}
+window.addEventListener('contextmenu',e=>{
+ const g=waitTip;
+ if(g&&g.origin.contains(e.target)&&e.pointerType!=='mouse'){
+  helpStop(e);
+  if(e.timeStamp-g.time>=holdMs)openTip(g);
+ }
+},true);
+window.addEventListener('touchstart',e=>{if(e.touches.length>1)cancelTip()},{capture:true,passive:true});
+window.addEventListener('pagehide',cancelTip);
+holdScreen.addEventListener('change',()=>{cancelTip();syncHelpSwitch()});
+
 function helpTarget(t){
  let n=t?.closest?.(helpTargets);
  if(!n||n.id==='explain'||bubble.contains(n))return null;
@@ -3984,6 +4208,7 @@ function helpDescribe(e,add){
  if(ids.length)e.setAttribute('aria-describedby',ids.join(' '));else e.removeAttribute('aria-describedby');
 }
 function hideHelp(){
+ cancelTip();
  clearTimeout(delay);clearTimeout(helpLeave);helpLeave=delay=pointed=null;helpWatch.disconnect();
  if(helpEffect){helpEffect.cancel();helpEffect=null}
  if(activeHelp){
@@ -3995,9 +4220,10 @@ function hideHelp(){
 }
 function syncHelpSwitch(){
  let q=$('#explain');
+ if(holdAvailable()&&!showHelpKey&&!inspecting){q?.remove();return}
  const app=$('#app'),modal=helpModal?.open,slot=modal?helpModal.querySelector(':scope > .between[data-sheet-help]'):
    app?.querySelector('main>header .row:nth-child(2)')||app?.querySelector('main>header')||app?.querySelector('.startHere');
- if(!slot||!touchHelp&&!inspecting&&!(modal&&root.clientWidth<=830)){
+ if(!slot||!touchHelp&&!inspecting&&!(holdAvailable()&&showHelpKey)&&!(modal&&root.clientWidth<=830)){
   if(!slot||document.activeElement!==q)q?.remove();
   return;
  }
@@ -4021,8 +4247,12 @@ function prepareHelp(scope){
 }
 function surface(){
  // Redrawing the shell (notably on rotation) must not turn the next tap into an action.
- prepareHelp($('#app'));syncHelpSwitch();
- const art=$('.pageSlot .drafting');if(art){if(barObserver)barObserver.observe(art);else art.classList.add('lit')}
+ if(pendingSheet||sameRail){
+  prepareHelp($('.pageSlot'));
+  if(!sameRail)prepareHelp($('aside'));
+ }else prepareHelp($('#app'));
+ syncHelpSwitch();
+ if(!pendingSheet)observePlan();
  $('.export')?.setAttribute('aria-label','Скачать смету в CSV');
 }
 function markHelpChoice(on){
@@ -4171,17 +4401,35 @@ function helpMoneyRects(el){
  for(const svg of el.querySelectorAll('svg'))rects.push(svg.getBoundingClientRect());
  return rects;
 }
+// On large estimates, prefilter whole offscreen rows once per help placement.
+function helpScopes(scope,area){
+ const rows=scope.querySelectorAll('.pageSlot .estimate>.list');
+ if(rows.length<24)return [scope];
+ const box=rows[0].parentElement,main=box.parentElement;
+ // Keep the toolbar and summary figures. Fall back to a full scan if the layout changes.
+ if(!main.matches('main')||!main.parentElement.matches('.pageSlot')||
+    main.parentElement.parentElement!==scope||scope.querySelectorAll('.estimate').length!==1)return [scope];
+ const parts=[...scope.children].filter(n=>n!==main.parentElement&&!n.inert);
+ for(const n of main.children)if(n!==box)parts.push(n);
+ for(const n of box.children){
+  const b=n.getBoundingClientRect();
+  if(b.bottom>=area.top-12&&b.top<=area.bottom+12)parts.push(n);
+ }
+ return parts;
+}
 function helpObstacles(anchor,area,panel){
  const regions=[];
  if(helpSource==='hover'&&helpPointer){
   const {x,y}=helpPointer;regions.push({left:x-12,right:x+12,top:y-12,bottom:y+12});
  }
  const scope=panel||$('#app')||document;
- const values=helpMoneyElements(scope);
+ const scopes=helpScopes(scope,area);
+ const values=new Set();
+ for(const part of scopes)for(const value of helpMoneyElements(part))values.add(value);
  // Protect the quantity itself, not the whole row. Flap digits are drawn
  // by pseudo-elements, so text ranges alone cannot measure the display.
  const figures='.workPlan b,.workPlan small,.workTaken b,.workTaken small,.workLegend strong,.meterLabel,.flapBoard';
- for(const el of scope.querySelectorAll('input,textarea,.formChoice,.sectionEtch b,.sectionEtch small,.balanceCount,'+figures))values.add(el);
+ for(const part of scopes)for(const el of part.querySelectorAll('input,textarea,.formChoice,.sectionEtch b,.sectionEtch small,.balanceCount,'+figures))values.add(el);
  if(panel||helpSource==='tap')for(const el of scope.querySelectorAll('#explain,[data-a=close]'))values.add(el);
  for(const el of values){
   if(anchor.contains(el)||el.contains(anchor)||el.closest('[hidden]'))continue;
@@ -4291,7 +4539,10 @@ function helpReveal(run,text){
  if(!run.animate||!document.createRange||root.dataset.motion==='off'||quietOS.matches)return;
  // Multi-fragment ranges (grouped numbers, inline captions) aren't lines.
  // Show every digit immediately, including the last line in a scrollable tip.
- if(root.clientWidth<=830||/\d/.test(text)||bubble.hasAttribute('data-panel')||root.dataset.motion!=='show'){
+ const mobile=holdScreen.matches&&helpSource==='tap';
+ if(mobile&&(/\d|₽/.test(text)||activeHelp?.matches('#error,[type=submit],.bad,[role=alert]')||root.dataset.motion==='calm'))return;
+ if(mobile&&bubble.hasAttribute('data-panel'))return typePanel(run,text);
+ if(!mobile&&(holdScreen.matches||/\d/.test(text)||bubble.hasAttribute('data-panel')||root.dataset.motion!=='show')){
   helpEffect=run.animate([{opacity:.76},{opacity:1}],{duration:210,easing:'ease-out'});
   return;
  }
@@ -4306,7 +4557,8 @@ function helpReveal(run,text){
   const poly=x=>'polygon(0 0,100% 0,100% '+from+'px,'+x+'px '+from+'px,'+x+'px '+to+'px,0 '+to+'px)';
   frames.push({clipPath:poly(0),offset:i/lines.length,easing:'steps('+step+', end)'},{clipPath:poly(Math.ceil(line.right-host.left)+2),offset:(i+1)/lines.length});
  }
- helpEffect=run.animate(frames,{duration:Math.min(980,Math.max(260,text.length*14)),fill:'backwards'});
+ const duration=mobile?Math.min(510,Math.max(210,text.length*8)):Math.min(980,Math.max(260,text.length*14));
+ helpEffect=run.animate(frames,{id:'help-typing',duration,fill:'backwards'});
 }
 function showHelp(e,text=helpMeaning(e),source='hover'){
  if(!e?.isConnected||typeof text!=='string'||!text)return;
@@ -4365,42 +4617,59 @@ document.addEventListener('focusout',e=>{
  if(helpSource==='focus'&&activeHelp===helpTarget(e.target))hideHelp();
  if(e.target.id==='explain'&&!touchHelp)setTimeout(syncHelpSwitch,0);
 });
+// The key that inspected a control must not activate it on auto-repeat.
+const helpKeys=new Set();
+window.addEventListener('keyup',e=>{
+ if(helpKeys.delete(e.key))helpStop(e);
+},true);
+window.addEventListener('blur',()=>helpKeys.clear());
 window.addEventListener('keydown',e=>{
  helpInput='keyboard';
+ if(e.repeat&&helpKeys.has(e.key)){helpStop(e);return}
+ if(!e.repeat)helpKeys.delete(e.key);
  if(e.key==='Escape'&&(inspecting||delay!=null||!bubble.hidden)){
   helpStop(e);helpReset();return;
  }
  if(e.key==='Tab'){helpGhost=null;return}
  if(inspecting&&e.target.id!=='explain'&&['Enter',' ','ArrowDown','ArrowUp'].includes(e.key)){
-  helpStop(e);helpChoose(helpTarget(e.target));return;
+  helpKeys.add(e.key);helpStop(e);helpChoose(helpTarget(e.target));return;
  }
  if(e.key==='Enter'||e.key===' ')helpGhost=null;
  if(!inspecting&&e.target.matches?.('input,textarea')&&e.key.length===1)hideHelp();
 },true);
 function helpDown(e){
+ cancelTip();
  const touch=e.pointerType!=='mouse',n=helpTarget(e.target),now=performance.now();
  helpInput=touch?'touch':'mouse';
  if(touch&&!touchHelp){touchHelp=true;setTimeout(syncHelpSwitch,0)}
- if(e.target.closest('#explain')||bubble.contains(e.target)){helpGhost=null;return}
+ if(e.target.closest('#explain,#holdChoice')||bubble.contains(e.target)){helpGhost=null;return}
  if(helpPress){helpPress.swipe=true;helpStop(e);return}
  // A second contact on the same control within a double-tap is still
  // part of the inspection. A different control is usable immediately.
  const repeat=touch&&n&&n===helpGhost?.n&&now-helpGhost.time<320;
  helpGhost=null;
- if(!inspecting&&!repeat){hideHelp();return}
+ if(!inspecting&&!repeat){hideHelp();startTip(e,n);return}
  helpStop(e);
  helpPress={id:e.pointerId,n,x:e.clientX,y:e.clientY,time:now,swipe:repeat};
 }
 function helpMove(e){
+ if(waitTip&&waitTip.id===e.pointerId&&Math.hypot(e.clientX-waitTip.x,e.clientY-waitTip.y)>10)cancelTip();
  const g=helpPress;
  if(g&&g.id===e.pointerId&&Math.hypot(e.clientX-g.x,e.clientY-g.y)>10)g.swipe=true;
 }
 function helpUp(e,cancel=false){
+ // A busy main thread can deliver pointerup before the timer callback.
+ // Measure the actual contact, not the time since the listener ran.
+ if(waitTip?.id===e.pointerId){
+  helpMove(e);
+  if(waitTip&&!cancel&&e.timeStamp-waitTip.time>=holdMs)openTip(waitTip);
+  else cancelTip();
+ }
  const g=helpPress;
  if(!g||g.id!==e.pointerId)return;
  helpMove(e);helpPress=null;
  const now=performance.now();helpGhost={n:g.n,time:now};
- if(!cancel)helpStop(e);
+ if(!cancel)helpStop(e);else if(g.held){helpFinger=false;hideHelp()}
  if(!cancel&&!g.swipe&&now-g.time<650&&inspecting)helpChoose(g.n);
 }
 window.addEventListener('pointerdown',helpDown,true);
@@ -4432,7 +4701,7 @@ window.addEventListener('touchend',e=>{
  }
  if(e.cancelable&&!e.touches.length)e.preventDefault();
 },{capture:true,passive:false});
-window.addEventListener('touchcancel',()=>{helpFinger=false;helpPress=null},true);
+window.addEventListener('touchcancel',()=>{cancelTip();helpFinger=false;helpPress=null},true);
 window.addEventListener('contextmenu',e=>{if(inspecting||helpPress)helpStop(e)},true);
 // Pointer cancellation leaves native scrolling/pinch enabled. Suppress
 // compatibility mouse events and native click activation after a selection.
@@ -4637,6 +4906,7 @@ const switchTitles={site:'Выбор объекта',role:'Профиль',perso
 function mountChoices(){
  for(const el of document.querySelectorAll('#site,#role,#person')){
   const key=el.id;
+  if(key==='role'&&sameRail&&el.previousElementSibling?.id==='switch-role')continue;
   el.tabIndex=-1;el.setAttribute('aria-hidden','true');el.classList.add('modelOnly');
   el.insertAdjacentHTML('beforebegin',`<button id="switch-${key}" type="button" class="switcher" aria-haspopup="dialog" data-switch="${key}" aria-label="${switchTitles[key]}: ${esc(el.selectedOptions[0]?.text)}"><span>${esc(el.selectedOptions[0]?.text)}</span>${chev}</button>`);
   el.previousElementSibling.onclick=()=>openOptions(el);
@@ -4723,7 +4993,7 @@ function calendar(pane,value,choose){
  paint();
 }
 function liftPlan(){
- const svg=document.querySelector('.pageSlot svg.drafting');if(!svg||innerWidth>830)return;
+ const svg=document.querySelector('.pageSlot svg.drafting');if(!svg||!(pendingSheet?.phone??(innerWidth<=830)))return;
  const frame=document.createElement('span');frame.className='drafting layered';frame.setAttribute('aria-hidden','true');svg.replaceWith(frame);
  svg.removeAttribute('class');frame.append(svg);
  for(const part of svg.querySelectorAll('.base,.slab,.measure,.projection')){
@@ -5579,15 +5849,30 @@ function sceneArt(key){
   ${drawingParts(key)}</svg>`;
 }
 let frameObserver;
+function observePlan(){
+ const art=$('.pageSlot .drafting');
+ if(art){if(barObserver)barObserver.observe(art);else art.classList.add('lit')}
+}
+function resumeDecor(){
+ observeBars();observePlan();watchDrawing();
+}
 function watchDrawing(){
  frameObserver?.disconnect();
  const drawings=document.querySelectorAll('.pageSlot main .observeArt');
+ if(pendingSheet){
+  if(typeof IntersectionObserver==='function')for(const el of drawings)el.classList.add('watchArt');
+  return;
+ }
  if(!drawings.length||typeof IntersectionObserver!=='function')return;
  // Don't spend the reveal behind a fixed toolbar at either edge of the phone.
- const bar=innerWidth<=830?pendingSheet?.nav??document.querySelector('nav')?.getBoundingClientRect():null;
- const top=bar&&bar.top<innerHeight/2?Math.max(0,bar.bottom):0;
- const bottom=bar&&!top?Math.max(0,innerHeight-bar.top):0;
- if(innerHeight-top-bottom<140)return;
+ const h=innerHeight;
+ const bar=innerWidth<=830?document.querySelector('nav')?.getBoundingClientRect():null;
+ const top=bar&&bar.top<h/2?Math.max(0,bar.bottom):0;
+ const bottom=bar&&!top?Math.max(0,h-bar.top):0;
+ if(h-top-bottom<140){
+  for(const el of drawings)el.classList.remove('watchArt');
+  return;
+ }
  frameObserver=new IntersectionObserver((entries,observer)=>{
   for(const entry of entries){
    if(!entry.target.isConnected||entry.intersectionRatio<.35)continue;
@@ -5629,7 +5914,7 @@ function sectionSummary(){
 }
 
 // Reserve space for browser-owned controls. No scroll listeners and no duplicate on-page arrow.
-const reservePref='sail.study:crm:browser-clearance:v1';let reserveChoice='auto';
+const reservePref=demoPrefix+'crm:browser-clearance:v1';let reserveChoice='auto';
 function setReserve(v){
  reserveChoice=['auto','on','off'].includes(v)?v:'auto';
  root.dataset.panel=reserveChoice;
@@ -5675,7 +5960,7 @@ function browserSetting(){return `<label class="phoneOption">Панель раз
 })();
 
 // A preference is a choice, not the temporary quality allowed by the device.
-const readingKey='sail.study:construction:reading:1';
+const readingKey=demoPrefix+'construction:reading:1';
 const sizes=['compact','normal','large'];
 function setReading(value){root.dataset.reading=sizes.includes(value)?value:'normal'}
 try{setReading(cabinetOnline?root.dataset.reading:localStorage.getItem(readingKey))}catch{setReading('normal')}
@@ -5763,9 +6048,10 @@ function openSettings(key){
   ${settingGroup('appearance','Тема',{night:'Тёмная',day:'Светлая'},root.dataset.theme)}
   ${settingGroup('reading','Размер текста',{compact:'Меньше',normal:'Обычный',large:'Крупнее'},root.dataset.reading)}
   ${settingGroup('motion','Анимации',movementNames,choice)}
-  <small role="status" id="motionHint"></small>${browserSetting()}</div>
+  <small role="status" id="motionHint"></small>${browserSetting()}${holdSettings()}</div>
   <div class="settingsData">${admin}${data}</div>`,'prefs',-1,null);
  const tuner=dialog.querySelector('.tuner');
+ bindHoldChoice(tuner);
  tuner.onclick=e=>{
   const key=e.target.closest('.optionRail button');
   if(!key){if(e.target.closest('[data-preview]'))refreshSample();return}
@@ -5792,8 +6078,8 @@ function refreshSample(replay=true){
  $('#motionHint').textContent=quietOS.matches?'В системе включено уменьшение движения. Анимации отключены.':
   ({auto:`Сейчас: ${movementNames[level].toLowerCase()}. Качество меняется по плавности переходов.`,
     calm:'Короткие отклики без сдвига экрана.',
-    medium:'Переходы без размытия. Иллюстрации появляются целиком.',
-    show:'Сборка по деталям и переходы с размытием в движении.',
+    medium:'Короткое раскрытие из кнопки. Иллюстрации появляются целиком.',
+    show:'Сборка по деталям и объёмный переход из кнопки.',
     off:'Статичные экраны и иллюстрации.'})[preference];
  if(!replay)return;
  for(const a of el.getAnimations?.({subtree:true})||[])if(a.id==='sample')a.cancel();
