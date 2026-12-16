@@ -18,17 +18,18 @@
 </script>
 <noscript><style id="noScriptStyle">#launch .rail{display:none}#launch *{animation:none!important}</style></noscript>
 <style id="launchStyle">
-#launch{
+#launch,#launchWait{
  --sky:#131416;--glow:#25272a;--roof:#ffbf89;--rim:#be8359;
  --front:#f5f3ed;--side:#b7c7b2;--edge:#91a397;--shade:#0004;
  position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;
  background:radial-gradient(ellipse at center,var(--glow),var(--sky) 68%);
  color:var(--front);font:500 16px/1.5 system-ui,sans-serif;text-align:center;
 }
-[data-theme=day] #launch{
+[data-theme=day] :is(#launch,#launchWait){
  --sky:#edf2f6;--glow:#fff;--roof:#6495ea;--rim:#3969ae;
  --front:#294967;--side:#539f9b;--edge:#446580;--shade:#36587e20;
 }
+#launchWait{background:var(--sky);font-size:15px}
 #launch svg{display:block;width:clamp(94px,26vmin,128px);height:auto;overflow:visible}
 #launch .rail{width:74px;height:3px;border-radius:4px;background:var(--shade);overflow:hidden}
 #launch .rail::before{display:block;content:"";width:44%;height:100%;margin:auto;border-radius:inherit;background:var(--roof)}
@@ -38,15 +39,15 @@
 @keyframes siteScan{from{transform:translateX(-70%)}to{transform:translateX(70%)}}
 @media screen and (prefers-reduced-motion:no-preference){
  :root:is([data-motion=auto],[data-motion=show],[data-motion=medium]) #launch .wall{
-  animation:fitWall .29s cubic-bezier(.2,.76,.24,1) var(--lag,0s) backwards
+  animation:fitWall 1.16s cubic-bezier(.2,.76,.24,1) var(--lag,0s) backwards
  }
  #launch .wall:first-of-type{--dx:-10px}
- #launch .wall:nth-of-type(2){--dx:10px;--lag:55ms}
+ #launch .wall:nth-of-type(2){--dx:10px;--lag:220ms}
  :root:is([data-motion=auto],[data-motion=show],[data-motion=medium]) #launch .cap{
-  animation:fitCap .39s cubic-bezier(.24,.72,.25,1) .13s backwards
+  animation:fitCap 1.56s cubic-bezier(.24,.72,.25,1) .52s backwards
  }
  :root[data-motion]:not([data-motion=off]) #launch .rail::before{
-  animation:siteScan .95s ease-in-out infinite alternate
+  animation:siteScan 3.8s ease-in-out infinite alternate
  }
 }
 </style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;overflow:hidden;pointer-events:none">
@@ -58,6 +59,19 @@
  </defs>
 </svg><div id="app">
 <div id="launch">
+ <script id="launchLimit">
+ // Leave 100 ms for the browser to paint before the three-second limit.
+ setTimeout(()=>{
+  const mark=document.getElementById('launch');
+  if(!mark)return;
+  // Only the local cabinet can still be waiting for its data after parsing.
+  const awaitingCabinet=typeof cabinetOnline!=='undefined'&&cabinetOnline;
+  if(document.readyState!=='loading'&&!awaitingCabinet)return;
+  const wait=document.createElement('div');
+  wait.id='launchWait';wait.setAttribute('role','status');wait.textContent='Загружаем CRM…';
+  mark.replaceWith(wait);
+ },Math.max(0,2900-performance.now()));
+ </script>
  <svg viewBox="0 0 128 128" aria-hidden="true" focusable="false">
   <path fill="var(--shade)" d="M6 90 14 85 64 111 114 85 122 90 64 121Z"/>
   <path fill="none" stroke="var(--edge)" stroke-width="1.6" stroke-linejoin="round" d="M12 86 64 114 116 86"/>
@@ -236,18 +250,18 @@ form[data-op=accept],form[data-op=reject]{margin-top:12px;gap:15px;grid-template
  .entry[data-result]::before{
   content:"";position:absolute;inset-block:12px;inset-inline-start:-9px;width:3px;
   border-radius:3px;background:var(--steel);pointer-events:none;opacity:0;
-  animation:resultStroke .9s cubic-bezier(.3,.05,.23,1)
+  animation:resultStroke 3.6s cubic-bezier(.3,.05,.23,1)
  }
- :root[data-motion=medium] .entry[data-result]::before{animation-duration:.64s}
- :root[data-motion=calm] .entry[data-result]::before{animation:resultQuiet .48s ease-in-out}
+ :root[data-motion=medium] .entry[data-result]::before{animation-duration:2.56s}
+ :root[data-motion=calm] .entry[data-result]::before{animation:resultQuiet 1.92s ease-in-out}
  :root[data-motion=show] .entry[data-result=new] .grow{
-  --rise:9px;animation:resultSettle .38s cubic-bezier(.22,.68,.25,1)
+  --rise:9px;animation:resultSettle 1.52s cubic-bezier(.22,.68,.25,1)
  }
  :root[data-motion=show] .entry[data-result=new] .ledgerPair{
-  --rise:4px;animation:resultSettle .32s var(--ease) 55ms backwards
+  --rise:4px;animation:resultSettle 1.28s var(--ease) 220ms backwards
  }
  :root[data-motion=medium] .entry[data-result=new] .grow{
-  --rise:5px;animation:resultSettle .24s var(--ease)
+  --rise:5px;animation:resultSettle .96s var(--ease)
  }
  :root:not([data-motion=off]) .bell:not(:empty),:root:not([data-motion=off]) #plan:not(:empty){animation:ink .16s ease-out}
  :root[data-motion=show] dialog[open] #tiles i{animation:tileIn .24s calc(55ms + 9ms*var(--n)) var(--ease) backwards;transform-origin:bottom}
@@ -751,15 +765,6 @@ html:root[data-theme]{min-height:100%;min-height:100vh;background-repeat:no-repe
 .active .keySurface{background:linear-gradient(153deg,var(--activeLeft),var(--activeBase) 80%);border-color:#a1d3ffb0;color:white;font-weight:800;box-shadow:inset 0 1px #e6f4ff4a,inset 0 -2px #07192c42,0 3px #172f49,0 4px #577ca0,1px 7px 12px -4px #000c,0 0 16px #75baff22}
 .active .keySurface svg{color:#e1f4ff}
 .keySurface:after{content:'';position:absolute;inset:0;background:linear-gradient(145deg,#fff1,transparent 42%),repeating-linear-gradient(163deg,#ffffff06 0 1px,transparent 1px 3px);border-radius:inherit;pointer-events:none}
-@media(min-width:831px){
- :root body aside{padding:clamp(12px,2.7vh,25px) 18px;gap:clamp(10px,2vh,20px)}
- :root body aside .end{margin-top:auto;gap:14px;min-height:max-content}
- :root body aside .roleDock{display:block;width:100%;padding-top:12px;border-top:1px solid #d5e0ec29}
- :root body aside #role{padding-inline:13px;background:linear-gradient(155deg,#ffffff13,#ffffff05),#1a2636;box-shadow:inset 0 1px #fff2,0 2px 4px #0003;border:1px solid #b1c9da36}
- /* Reserve the lifted surface's full travel without shrinking its hit area. */
- :root[data-theme] body aside nav{gap:clamp(9px,1.52vh,16px);padding:4px 10px 12px 2px;margin-right:-8px}
- :root[data-theme] body aside nav button{height:clamp(44px,6.2vh,57px);min-height:44px;font-size:16px;border-radius:12px}
-}
 :root[data-theme] body aside nav button:active .keySurface{transform:translateY(2px);transition-duration:65ms;box-shadow:inset 1px 2px 4px #0008,0 1px #586777}
 @media(max-width:830px){
  :root[data-theme] body aside nav{gap:4px;padding:5px 4px max(9px,env(safe-area-inset-bottom))}
@@ -1670,67 +1675,195 @@ html:root[data-theme]{min-height:100%;min-height:100vh;background-repeat:no-repe
   @keyframes helmSketch { from{opacity:.35;transform:translateY(5px)} }
 }
 @media screen and (min-width:831px) {
-  #app>aside { z-index:3 }
-  nav .keySurface { transition:none }
-  nav .keyInk { position:relative;z-index:1 }
-  nav button { --ink-lit:#9deaff }
-  nav button.active { --ink-lit:#ffe6ad }
+  :root {
+    --rim:clamp(20px,2.35vw,50px);--desk:1960px;
+    --tile:clamp(38px,5vh,48px);--dock-gap:max(10px,env(safe-area-inset-bottom,0px));
+    --dock-space:calc(var(--tile) + 54px + var(--dock-gap));
+  }
+  /* The dock owns real space, not a mask over the bottom rows. The root
+     still scrolls normally on phones, and print has no nested scroll box. */
+  #app {
+    height:calc(100vh - var(--dock-space));height:calc(100dvh - var(--dock-space));
+    overflow:auto;scrollbar-gutter:stable;scroll-padding-block:14px;
+  }
+  #app:not(:has(>aside)){height:100vh;height:100dvh}
+  #app main:not(.startHere),:root[data-theme] body #app>aside {
+    width:100%;max-width:var(--desk);margin-inline:auto;padding-inline:var(--rim);
+  }
+  #app main:not(.startHere) { padding-block:10px 20px }
+  #app main:has(>.heading.folio) {
+    display:flex;flex-direction:column;min-height:calc(100dvh - var(--dock-space) - 60px);
+  }
+  #app main:has(>.heading.folio)>.identityStrip { margin-top:auto }
+  #toast { bottom:var(--dock-space) }
+  :root[data-theme] body #app>aside {
+    position:static;flex-direction:row;align-items:center;gap:20px;
+    padding-block:10px 4px;overflow:visible;background:none;box-shadow:none;color:var(--ink);
+  }
+  #app aside .brand { margin-right:auto;min-width:0;font-size:calc(18px * var(--read-scale));text-shadow:none }
+  #app aside .brand svg { width:30px;filter:drop-shadow(0 1px 2px #16385844) }
+  :root[data-theme=day] #app aside .brand path:nth-child(2) { fill:#255b94 }
+  #app aside #theme { width:auto;color:var(--m);padding-block:0 }
+  #app aside #theme .themeLabel { text-shadow:none;font-size:calc(14px * var(--read-scale)) }
+  #app aside .end { display:flex;align-items:center;margin:0;flex:none }
+  /* Only the small dock has a translucent backing. It sits below the sheet
+     while it lifts out of the icon, then remains on top of the scrolled page. */
+  :root[data-theme] body #app aside nav {
+    --glass:linear-gradient(165deg,#fffffffa,#e4edf8f7);--edge:#fff;--accent:#095eba;
+    --caption:#30435b;--shade:#19395730;
+    position:fixed;inset:auto 0 var(--dock-gap);width:max-content;max-width:calc(100% - 24px);
+    z-index:4;margin:0 auto;gap:2px;padding:7px 10px 5px;
+    background:var(--glass);border:1px solid var(--edge);border-radius:26px;
+    box-shadow:inset 0 1px #fff6,inset 0 -1px #8299ac38,0 0 0 1px var(--shade),0 4px 10px #09172e1a,0 12px 32px var(--shade);
+  }
+  :root[data-theme=night] body #app aside nav {
+    --glass:linear-gradient(160deg,#3b414afa,#1f252cf7);--edge:#ffffff27;--accent:#ffdb9d;
+    --caption:#edf2fa;--shade:#0006;
+  }
+  :root[data-theme] body #app aside nav button {
+    width:calc(clamp(88px,7.4vw,102px) * var(--read-scale));height:calc(var(--tile) + 29px);
+    padding:0;border-radius:17px;text-align:center;touch-action:manipulation;transform:none;
+    color:var(--caption);font-size:calc(14px * var(--read-scale));line-height:1.18;letter-spacing:0;
+  }
+  #app nav [data-a=home]    { --top:#63c6ff;--base:#185ed9 }
+  #app nav [data-a=lines]   { --top:#a39cff;--base:#5c47c0 }
+  #app nav [data-a=reports] { --top:#ffbf62;--base:#cc5d20 }
+  #app nav [data-a=money]   { --top:#51d6b4;--base:#087f72 }
+  #app nav [data-a=history] { --top:#8faecb;--base:#395577 }
+  #app nav [data-a=clients] { --top:#ff92a6;--base:#bb4169 }
+  #app nav .keyFace { position:relative }
+  #app nav .keySurface {
+    flex-direction:column;gap:4px;padding:0;overflow:visible;border:0;color:inherit;
+    background:none;box-shadow:none;transition:none;transform-origin:50% 65%;
+  }
+  #app nav .keySurface::after { content:none }
+  #app nav .keySurface svg {
+    width:var(--tile);height:var(--tile);padding:calc(var(--tile) * .16);border-radius:28%;
+    color:white;stroke-width:2.1;filter:none;
+    background:linear-gradient(155deg,#ffffff42,transparent 42%),linear-gradient(165deg,var(--top),var(--base) 87%);
+    box-shadow:inset 0 1px 1px #ffffffb0,inset 0 -2px 3px #09172e38,0 1px 2px #0a172d38,0 3px 6px #15223529;
+  }
+  @supports (corner-shape:squircle) {
+    #app nav .keySurface svg { corner-shape:squircle;border-radius:43% }
+  }
+  #app nav svg>:first-child { fill:#fff3 }
+  #app nav .keyInk { white-space:nowrap;font-weight:670 }
+  #app nav .active .keyInk { color:var(--accent);font-weight:820 }
+  #app nav .active .keyFace::after {
+    content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+    width:14px;height:3px;border-radius:3px;background:var(--accent);
+  }
+  :root[data-theme=day] body #app aside nav button:is([data-help-current],:focus-visible) .keySurface {
+    outline-color:#1459ab;
+  }
+  :root[data-theme] body #app aside nav button:active .keySurface { box-shadow:none }
+  @media (max-width:980px) {
+    #app aside #theme .themeLabel { display:none }
+  }
+  @media (max-height:570px) {
+    :root { --tile:32px;--dock-gap:max(5px,env(safe-area-inset-bottom,0px)) }
+  }
+  @media (max-height:720px) {
+    #app main:not(.startHere){padding-top:3px}
+    #app main>header{padding-bottom:8px}
+    #app main .heading{margin-block:10px}
+  }
+  @media (forced-colors:active) {
+    #app nav .active .keyInk { text-decoration:underline }
+    #app nav .keySurface svg { color:ButtonText }
+  }
+}
+/* Use the recovered width for comparisons, not oversized headings.
+   Keep a single DOM order at every size: progress, work, then accounts. */
+@media screen and (min-width:831px) {
+  #app main>header { padding-bottom:10px }
+  :root body #app main .heading.folio {
+    grid-template-columns:clamp(140px,11.5vw,190px) minmax(0,1fr) auto;
+    column-gap:16px;margin:8px 0 12px;
+  }
+  :root body #app main .heading h1 { font-size:calc(clamp(30px,2.55vw,40px) * var(--read-scale)) }
+  #app main>.heading:not(.folio) { margin:14px 0 }
+  #app main>.stats { padding-block:13px;margin-bottom:14px }
+  #app main>.stats:not(.largeMoney) { grid-template-columns:repeat(4,minmax(0,1fr)) }
+  #app main .grid { grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) }
+  /* The date is a scan column only in the full journal, not its small preview. */
+  #app main>.box:has(>.pages) {
+    display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;column-gap:28px;
+  }
+  #app main>.box>.pages { padding-block:0 }
+  #app main>.box:has(>.pages)>:is(.empty,.journalRow) { grid-column:1/-1 }
+  :root[data-theme] body #app main>.box>button.journalRow {
+    grid-template-columns:calc(170px * var(--read-scale)) minmax(0,1fr) auto;
+    align-items:center;min-height:56px;padding-block:10px;
+  }
+  #app main>.box>.journalRow time { grid-column:auto;font-variant-numeric:tabular-nums }
+  #app main>.box> :is([data-report],[data-lead])>.actions { justify-content:flex-end }
+  #app main .finLayout>div { container:invoices / inline-size }
+  @container invoices (min-width:1210px) {
+    #app main .finLayout [data-bill] { display:grid;grid-template-columns:minmax(0,1fr) 32%;gap:20px }
+    #app main .finLayout [data-bill]>.actions { justify-content:flex-end;flex-wrap:wrap }
+    #app main .finLayout [data-bill]>.actions>button { flex:none }
+    #app main .billBody { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);column-gap:18px }
+    :root[data-theme] #app main .billBody>.ledgerPair { margin-top:0;align-items:start }
+    #app main .billBody>.payRow { grid-column:1/-1 }
+  }
+}
+@media screen and (min-width:1060px) {
+  :root body #app main .heading.folio>.actions { grid-column:3;justify-content:flex-end;max-width:47vw }
+  #app main .finLayout { display:grid;grid-template-columns:minmax(0,1fr) clamp(305px,25vw,450px);gap:18px;align-items:start }
+  #app main>.box>[data-lead]>.grow {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);column-gap:18px;align-items:center;
+  }
+  #app main>.box>[data-lead]>.grow small { grid-column:2 }
+  #app main>.box>[data-lead] .leadName { grid-row:1/span 3 }
+  #app main>.box>[data-lead]>.actions { max-width:46% }
+}
+@media screen and (min-width:1231px) {
+  #app main:has(>.heading + .nextSteps) {
+    display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:28px;
+  }
+  #app main:has(>.heading + .nextSteps)>:not(.heading,.nextSteps) { grid-column:1/-1 }
+  #app main>.heading + .nextSteps { justify-content:flex-end;margin-block:12px }
+  #app main>.nextSteps>button { max-width:min(410px,100%) }
+  #app main>.box>[data-report]>.grow:has(.whereWhat) {
+    display:grid;grid-template-columns:minmax(0,1fr) 38%;column-gap:20px;justify-items:start;
+  }
+  #app main>.box>[data-report] .whereWhat {
+    grid-area:1 / 2 / span 5 / 3;align-self:center;width:100%;margin:0;
+    border-left:1px solid var(--l);padding-left:20px;
+  }
+  #app main>.box>[data-report]>.actions { max-width:32% }
+}
+@media screen and (min-width:1540px) {
+  #app main .grid:has(.queue) {
+    grid-template-columns:minmax(0,1.1fr) minmax(0,1.15fr) minmax(0,1fr);align-items:start;
+  }
+  #app main .grid:has(.queue)>div:first-child { display:contents }
+  #app .sitePulse { min-width:0 }
+  #app main .sitePulse .hero>div { max-width:58% }
+  #app main .sitePulse .hero .drafting { width:42% }
+  #app main .grid .queue .entry>.actions { flex:1 1 100% }
+  :root body #app main .stats.largeMoney { grid-template-columns:repeat(4,minmax(0,1fr)) }
 }
 @media screen and (min-width:831px) and (hover:hover) and (pointer:fine) {
-  :root:not([data-help-choosing]) nav button:is(:hover,:focus-visible):not(:active) .keyInk {
-    color:var(--ink-lit);
-  }
+  :root:not([data-help-choosing]) #app nav button:is(:hover,:focus-visible) .keyInk { color:var(--accent) }
   @media (prefers-reduced-motion:no-preference) {
-    /* The hit target never moves. The soft contact shadow stays on the rail;
-       the cap rises first and its lettering travels a little further. */
-    nav .keyFace { position:relative }
-    nav .keySurface { transition:transform .2s cubic-bezier(.24,.78,.24,1) }
-    nav .keyInk { transition:transform .16s ease-out,color .15s }
+    /* Fixed hit boxes. Only the key and its neighbours move, without JS
+       tracking the pointer or resizing the grid on every mouse event. */
+    :root:not([data-motion=off]) #app nav .keySurface { transition:transform .18s var(--close) }
     :root[data-motion=show] nav {
-      --lift:translate(7px,clamp(-7px,5px - 1.52vh,-4px));
-      --ascent:.36s cubic-bezier(.19,1.27,.38,1);
+      --lift:translateY(-8px) scale(1.1);--ascent:.27s cubic-bezier(.18,1.24,.35,1);
     }
-    @supports (transition-timing-function:linear(0,1)) {
-      :root[data-motion=show] nav {
-        --ascent:.38s linear(0,.073 4%,.24 9%,.58 18%,.836 28%,1 39%,1.075 51%,1.055 64%,1.01 85%,1);
-      }
-    }
-    :root[data-motion=medium] nav { --lift:translate(4px,-4px);--ascent:.23s var(--close) }
+    :root[data-motion=medium] nav { --lift:translateY(-5px) scale(1.05);--ascent:.19s var(--close) }
     :root[data-motion=calm] nav { --lift:translateY(-2px);--ascent:.12s ease-out }
-    :root:is([data-motion=show],[data-motion=medium]) nav .keyFace::before {
-      content:"";position:absolute;inset:4px 2px -2px;border-radius:inherit;pointer-events:none;
-      background:#040a12;box-shadow:0 6px 11px -1px #010813b3;opacity:0;
-      transition:opacity .18s ease-out,transform .19s var(--close);
+    :root[data-motion=show]:not([data-help-choosing]) #app nav :is(button:hover + button,button:has(+ button:hover)) .keySurface {
+      transform:translateY(-2px) scale(1.025);
     }
-    :root:not([data-motion=off],[data-help-choosing]) nav button:is(:hover,:focus-visible):not(:active) {
-      z-index:1;
-    }
-    :root:not([data-motion=off],[data-help-choosing]) nav button:is(:hover,:focus-visible):not(:active) .keyFace::before {
-      opacity:.76;transform:translate(1px,2px) scaleX(.97);
-    }
-    :root:not([data-motion=off],[data-help-choosing]) nav button:is(:hover,:focus-visible):not(:active) .keySurface {
+    :root:not([data-motion=off],[data-help-choosing]) #app nav button:is(:hover,:focus-visible):not(:active) .keySurface {
       transform:var(--lift);transition:transform var(--ascent);
     }
-    :root[data-motion=show]:not([data-help-choosing]) nav button:is(:hover,:focus-visible):not(:active) .keyInk {
-      transform:translateX(3px);transition:transform .35s cubic-bezier(.25,.97,.35,1.15) 28ms;
-    }
-    /* A clipped second impression of the same glyphs. No light on the icon,
-       rim or paint, no duplicate accessible name, no moving background. */
-    @supports (content:attr(data-ink) / "") and (clip-path:inset(0)) {
-      @media (forced-colors:none) {
-        :root[data-motion=show] nav .keyInk::after {
-          content:attr(data-ink) / "";position:absolute;inset:0;pointer-events:none;color:inherit;
-          clip-path:polygon(0 0,0 0,-20% 100%,0 100%);
-          transition:clip-path .16s ease-out;
-        }
-        :root[data-motion=show]:not([data-help-choosing]) nav button:is(:hover,:focus-visible):not(:active) .keyInk {
-          color:inherit;
-        }
-        :root[data-motion=show]:not([data-help-choosing]) nav button:is(:hover,:focus-visible):not(:active) .keyInk::after {
-          color:var(--ink-lit);clip-path:polygon(0 0,120% 0,100% 100%,0 100%);
-          transition:clip-path .36s cubic-bezier(.2,.73,.33,1) 24ms;
-        }
-      }
+    :root:not([data-motion=off],[data-help-choosing]) #app nav button:active .keySurface {
+      transform:scale(.97);transition-duration:65ms;
     }
   }
 }
@@ -1821,11 +1954,6 @@ html:root[data-theme]{min-height:100%;min-height:100vh;background-repeat:no-repe
  :root[data-theme] body #app main .unbilled:not(:has(.entry)) .between h2{font-size:var(--body-type);margin:0}
  :root[data-theme] body #app main .unbilled:not(:has(.entry)) .empty{margin:4px 0 0;padding:0;border:none;text-align:left}
 }
-@media screen and (min-width:831px){
- :root[data-theme] body #app nav button{font-size:calc(18px * var(--read-scale))}
- :root[data-theme] body #app aside{gap:clamp(10px,2vh,20px)}
- :root[data-theme] body #app aside .end{padding-bottom:3px}
-}
 @media screen and (max-width:1179px){
  :root,#app[data-reading]{--button-type:calc(17px * var(--read-scale));--card-title:calc(23px * var(--read-scale));--secondary:calc(16px * var(--read-scale))}
  :root[data-theme] body #app main .stats:not(.largeMoney) b{font-size:clamp(17px,18cqw,calc(33px * var(--read-scale)))}
@@ -1855,29 +1983,42 @@ html:root[data-theme]{min-height:100%;min-height:100vh;background-repeat:no-repe
 }
 @media screen{
  .identityStrip{
-  display:flex;align-items:center;flex-wrap:wrap;gap:2px 16px;margin-block:8px 12px;
+  display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:2px 16px;
+  margin-top:22px;padding-top:10px;border-top:1px solid var(--l);
  }
- :root body .identityStrip .dbStrip{min-width:0;flex:1 1 280px;margin:0}
+ :root[data-theme] body #app main .identityStrip .dbStrip{
+  min-width:0;margin:0;font-size:calc(13px * var(--read-scale));text-align:right;
+ }
  .developerLink{
-  display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 6px;
-  min-height:36px;max-width:100%;padding:5px 10px;border:1px solid var(--l);border-radius:12px;
-  background:var(--surface);color:var(--m);font-size:calc(14px * var(--read-scale));
-  text-decoration:none;line-height:1.35;box-shadow:0 2px 4px #09172e0a;
+  display:inline-flex;align-items:center;gap:8px;min-height:40px;max-width:100%;padding:4px;
+  border-radius:12px;color:var(--helpInk);font-size:calc(14px * var(--read-scale));
+  text-decoration:none;line-height:1.35;
  }
- .developerLink b,.developerLink svg{color:var(--helpInk)}
+ .developerLink svg{
+  flex:none;padding:5px;width:31px;height:31px;border-radius:50%;color:white;
+  background:linear-gradient(145deg,#399eea,#21599e);box-shadow:inset 0 1px 1px #fffa,0 2px 4px #0c253c33;
+ }
  .developerLink:focus-visible{outline:3px solid var(--helpInk);outline-offset:3px}
- .developerLink:active{box-shadow:inset 0 1px 3px #09172e24}
+ .developerLink:active svg{box-shadow:inset 0 2px 4px #09172e66}
  .developerLink:is(:hover,:focus-visible) b{text-decoration:underline;text-underline-offset:3px}
  [data-clock],.timeField input,.deadline time,.journalRow time{font-variant-numeric:tabular-nums}
  [data-clock]{display:inline-block;white-space:nowrap}
 }
 @media screen and (max-width:830px){
- .identityStrip{gap:5px 12px}
+ .identityStrip{gap:0 12px}
  .developerLink{min-height:44px}
 }
 @media screen and (hover:hover) and (prefers-reduced-motion:no-preference){
- :root:not([data-motion=off]) .developerLink{transition:transform .14s ease-out}
- :root:not([data-motion=off]) .developerLink:hover{transform:translateY(-2px)}
+ :root:is([data-motion=medium],[data-motion=show]) .developerLink svg{transition:transform .2s var(--close)}
+ :root:is([data-motion=medium],[data-motion=show]) .developerLink:is(:hover,:focus-visible) svg{
+  transform:translateY(-3px) rotate(8deg);
+ }
+ :root[data-motion=show] .developerLink:is(:hover,:focus-visible) path{animation:sendPlane .46s var(--close)}
+ @keyframes sendPlane{
+  32%{transform:translate(24px,-24px)}
+  33%{opacity:0}34%{transform:translate(-24px,24px);opacity:0}
+  100%{transform:none;opacity:1}
+ }
 }
 @media print{.identityStrip,.developerLink{display:none!important}}
 @media screen {
@@ -1949,17 +2090,24 @@ html:root[data-theme]{min-height:100%;min-height:100vh;background-repeat:no-repe
  :root[data-theme] body #app main header :is(#switch-site,[data-departed="switch-site"]){font-size:calc(16px * var(--read-scale))}
 }
 @media screen and (min-width:831px) {
- :root[data-theme] body #app aside .end{gap:13px}
- :root[data-theme] body #app aside .roleDock small{display:block;text-align:center;font-weight:740;color:#f1f4f8;font-size:calc(17px * var(--read-scale))}
+ :root[data-theme] body #app aside .end{gap:12px}
+ #app aside .roleDock{position:relative}
+ :root[data-theme] body #app aside .roleDock small{
+  display:block;position:absolute;z-index:1;top:3px;inset-inline:0;pointer-events:none;
+  text-align:center;font-weight:640;color:var(--m);font-size:calc(11px * var(--read-scale));line-height:1.2
+ }
+ :root[data-theme] body #app aside .end :is(.settingsKey,#switch-role){
+  width:auto;min-height:46px;font-size:calc(15px * var(--read-scale));
+  color:var(--ink);background:linear-gradient(155deg,var(--raised),var(--surface));
+  border-radius:14px;border:1px solid var(--fieldEdge);box-shadow:var(--tool);
+ }
  :root[data-theme] body #app aside #switch-role {
-  position:relative;display:flex;justify-content:center;align-items:center;min-height:46px;
-  border-radius:13px;font-size:calc(17px * var(--read-scale));padding:8px 26px;gap:0;
-  border:1px solid #c8d3df59;box-shadow:inset 0 1px #fff3,0 2px #1018288c,0 5px 9px #0003;
-  color:#f3f6fb;background:linear-gradient(155deg,#485b70,#293747 84%)
+  position:relative;display:flex;justify-content:center;align-items:center;min-width:145px;
+  margin:0;padding:17px 26px 3px;gap:0;
  }
  :root body #app #switch-role span{text-align:center;flex:1}
  :root body #app #switch-role svg{position:absolute;right:10px;width:16px;height:16px}
- :root[data-theme] body #app aside .settingsKey{width:100%;font-size:calc(17px * var(--read-scale))}
+ #app aside .settingsKey .cog{width:21px;height:21px}
 }
 @media screen and (max-width:830px) {
  :root[data-theme] body #app main header .row button.settingsKey.mobile[data-a=prefs] {
@@ -2087,7 +2235,7 @@ html:root[data-theme]{min-height:100%;min-height:100vh;background-repeat:no-repe
     #app main .workLegend strong { margin-left:auto; padding-left:6px; text-align:right }
   }
 
-  /* Use the actual space left after the sidebar and the box padding. */
+  /* Use the actual space left inside the card. */
   #app .estimate { container:estimate / inline-size }
   #app .estimate .list { grid-template-columns:minmax(0,1fr); gap:6px; padding:17px 0; align-items:center }
   #app .estimate .list:last-child, #app main .workEntry:last-child { padding-bottom:3px }
@@ -2148,6 +2296,16 @@ html:root[data-theme]{min-height:100%;min-height:100vh;background-repeat:no-repe
       grid-column:1/-1; grid-row:auto; display:grid;
       grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); align-items:stretch;
     }
+  }
+  @container estimate (min-width:1280px) {
+    #app .estimate:not(.fieldEstimate) .list {
+      grid-template-columns:minmax(0,1fr) clamp(235px,18%,310px) minmax(min-content,16%) clamp(270px,21%,355px);
+      column-gap:1.6cqw;padding-block:14px;
+    }
+    #app .estimate:not(.fieldEstimate) .list:has(.reviewTarget)>.actions {
+      grid-column:-2;grid-row:1/3;display:flex;
+    }
+    #app .estimate:not(.fieldEstimate) .actions button:not(.reviewTarget) { flex:1 1 110px }
   }
 }
 @media screen {
@@ -3167,7 +3325,7 @@ function change(data,to){
 }
 function workStart(){
  owner=true;field=false;project={lines:[],reports:[],bills:[],history:[]};st=stats(project);billMap=new Map();
- $('#app').innerHTML=`<main class="startHere"><h1>Первый объект</h1>${identityStrip()}<p>Локальная база пуста. Укажите свою компанию и объект, чтобы открыть смету. Примеры не загружаются.</p>${btn('new','Создать объект','','blue')}</main>`;surface();
+ $('#app').innerHTML=`<main class="startHere"><h1>Первый объект</h1><p>Локальная база пуста. Укажите свою компанию и объект, чтобы открыть смету. Примеры не загружаются.</p>${btn('new','Создать объект','','blue')}${identityStrip()}</main>`;surface();
 }
 
 const ruAmount=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:3});
@@ -3187,20 +3345,34 @@ function displayMoment(d=new Date()){
  const {date,time}=localMoment(d);return dt(date,time);
 }
 function identityStrip(){
- return `<div class="identityStrip">${databaseStrip()}<a class="developerLink" href="https://t.me/RenVael_official" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" title="Связаться с разработчиком в Telegram">
- <span>Разработчик</span> <b>@RenVael_official</b><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l8-8M4 4h8v8"/></svg></a></div>`;
+ return `<footer class="identityStrip">${databaseStrip()}<a class="developerLink" href="https://t.me/RenVael_official" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" title="Telegram · @RenVael_official">
+ <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 21 3l-5 18-6-7-7-4Z" fill="currentColor" fill-opacity=".14"/><path d="m10 14 6-6"/></svg><b>Связаться с разработчиком</b></a></footer>`;
+}
+// Keep the small phone glyphs unchanged. Larger tiles have a second layer.
+const dockArt={
+ home:'<path d="m4 15 12-10 12 10M7 13v12a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V13L16 5Z"/><path d="M13 26v-9h6v9"/>',
+ lines:'<rect x="6" y="4" width="20" height="24" rx="4"/><path d="M11 10h10m-10 6h10m-10 6h5"/>',
+ reports:'<path d="m16 4 10 4v8q0 7-10 12Q6 23 6 16V8Z"/><path d="m11 15 4 4 7-8"/>',
+ money:'<rect x="4" y="8" width="24" height="18" rx="4"/><path d="M7 8 21 4l1 4m6 6h-7a3 3 0 0 0 0 6h7"/><circle cx="22" cy="17" r=".65"/>',
+ history:'<circle cx="16" cy="16" r="11"/><path d="M16 9v7l5 3"/>',
+ clients:'<circle cx="13" cy="11" r="5.5"/><path d="M4 26c0-9 18-9 18 0m3-17v8m-4-4h8"/>'
+};
+function routeKey(k,title,phone){
+ const glyph=phone?`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[Object.keys(routes).indexOf(k)]}"/></svg>`:
+  `<svg aria-hidden="true" viewBox="0 0 32 32">${dockArt[k]}</svg>`;
+ return btn(k,`<span class="keyFace"><span class="keySurface">${glyph}<span class="keyInk">${title}</span></span></span>`,'',k===page?'active':'');
 }
 function draw(){if(!s?.sites.length)return workStart();project=s.sites[s.index];billMap=indexBills(project);st=stats(project);owner=role==='owner';field=role==='foreman';let people=[...new Set(project.lines.filter(assignedWork).map(l=>l.who))];if(!people.includes(person))person=people[0]||'';let nav=Object.keys(routes).filter(k=>field?['lines','reports'].includes(k):role==='book'?['home','money','history'].includes(k):true);if(!nav.includes(page))page=nav[0];const title=k=>field?(k==='lines'?'Задачи':'Отчёты'):routes[k];
  const phone=innerWidth<=830;
  const tools=owner&&page==='clients'?btn('migrate','Перенос CRM'):page==='lines'&&owner?`<div class="actions">${btn('upload','Импорт таблицы')}${s.rates?.length?btn('catalog','Расценки'):''}${btn('add','+ Добавить работу','','blue')}</div>`:field&&people.length?select('person',people.map(x=>[x,x]),person):'';
  mountPages(`<aside><div class="brand"><svg viewBox="0 0 32 32"><path fill="#689aff" d="M1 9 16 1 31 9 16 17Z"/><path fill="white" d="M1 12 14 19V31L1 24Z"/><path fill="#82d9ce" d="M18 19 31 12V24L18 31Z"/></svg>${esc(s.company)}</div>${themeControl()}
  <div class="roleDock" ${cabinetOnline?'hidden':''}><small>Профиль</small>${select('role',[['owner','Владелец'],['foreman','Прораб'],['book','Бухгалтер']],role)}</div>
- <nav style="grid-template-columns:${phone?'repeat('+nav.length+',1fr)':'1fr'}">${nav.map(k=>btn(k,`<span class="keyFace"><span class="keySurface"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[Object.keys(routes).indexOf(k)]}"/></svg><span class="keyInk" data-ink="${title(k)}">${title(k)}</span></span></span>`,'',k===page?'active':'')).join('')}</nav>
- <div class="end">${phone?'':settingsKey(false)}</div></aside>
+ <div class="end">${phone?'':settingsKey(false)}</div>
+ <nav aria-label="Разделы" style="grid-template-columns:repeat(${nav.length},1fr)">${nav.map(k=>routeKey(k,title(k),phone)).join('')}</nav></aside>
  <div class="pageSlot"><main><header><div class="row"><label for="switch-site">Текущий объект · № ${s.index+1}</label>${select('site',s.sites.map((v,j)=>[j,v.name]),s.index)}${owner?'<button type="button" aria-label="Новый объект" data-a="new" class="blue newProject"><span aria-hidden="true">+</span><span> Новый объект</span></button>':''}</div>
  <div class="row"><span class="context">Заказчик: <b>${esc(project.client)}</b></span><span class="context">Сегодня: <b data-clock>${displayMoment()}</b></span>${phone?settingsKey(true):''}</div></header>
- ${identityStrip()}${stored?'':'<p class="note">${esc(storageProblem)}</p>'}
- <div class="heading"><h1>${page==='home'?'Обзор объекта':title(page)}</h1>${tools}</div>${({home,lines,reports,money,clients,history:journal})[page]()}</main></div>`);
+ ${stored?'':'<p class="note">${esc(storageProblem)}</p>'}
+ <div class="heading"><h1>${page==='home'?'Обзор объекта':title(page)}</h1>${tools}</div>${({home,lines,reports,money,clients,history:journal})[page]()}${identityStrip()}</main></div>`);
  if(!phone&&!sameRail)$('aside .end').prepend($('.roleDock'));
  $('nav .active')?.setAttribute('aria-current','page');
  if(page==='home'&&owner)$('main .grid>div:last-child')?.insertAdjacentHTML('beforeend',deadlines());
@@ -3228,7 +3400,14 @@ function invoiceSplit(b){
  return `<div class="ledgerPair"><div><span data-money-label>Получено</span><strong data-money${paid?' class="ledgerIn"':''}>${totalRub(paid)}</strong></div>${due?`<div><span data-money-label>Осталось к оплате</span><strong data-money class="ledgerDue">${totalRub(due)}</strong></div>`:`<div class="settledMark">${glyph('M4 13l5 5L20 6')}Оплачен полностью</div>`}</div>`;
 }
 const metrics=()=>`<div class="stats${[st.plan,st.paid,st.accepted,st.due].some(v=>nf(v/100).length>9)?' largeMoney':''}">${[['Смета',st.plan],['Принято',st.accepted],['Оплачено',st.paid],['К оплате по счетам',st.due]].map(([k,v],j)=>`<div data-metric="${['plan','accepted','paid','due'][j]}"><small data-money-label>${k}</small><b data-money class="${!v?'':j===3?'warn':j===2?'green':''}${nf(v/100).length>7?' denseNumber':''}">${nf(v/100)} <span class="currency">${v?rubMark:'₽'}</span></b></div>`).join('')}</div>`;
-function home(){let un=st.accepted-st.billed;return briefActions()+metrics()+`<div class="grid"><div><div class="hero box">${art()}<div><button type="button" class="planRow plain" data-a="planInfo" aria-haspopup="dialog"><small>Принято по стоимости</small>${meter(st.plan?st.accepted/st.plan:0,0,'plan')}<small data-money>По стоимости осталось ${rub(st.plan-st.accepted)} · ${volumeStatus()}</small></button></div></div>${owner?`<section class="box queue"><div class="between"><h2>Приёмка работ</h2>${st.waiting?tag(words(st.waiting,'report')+' на проверке','wait'):''}</div>${st.waiting>6?btn('reports','Все отчёты · '+st.waiting+' на проверке'):''}${reportRows(true)||empty('Новых отчётов на проверку нет.')}</section>`:''}<section class="box"><div class="between"><h2>Работы на объекте</h2>${owner?btn('lines','Вся смета','','plain'):''}</div>${project.lines.slice(0,owner?8:project.lines.length).map((l,j)=>{let v=info(project,j);return `<div class="entry workEntry">${workRow(l,j,v)}${reviewLinks(j)}</div>`}).join('')||empty('Смета пока пуста')}</section></div><div><section class="box settle">${infoHeading('settle','Расчёты с заказчиком',`Принято на ${rub(st.accepted)}. Из этой суммы уже выставлено ${rub(st.billed)}. Остаток без счёта — ${rub(un)}. Долг заказчика считаем только по выставленным счетам.`)}${kv('Принято без счёта',rub(un))}${kv('Выставлено',rub(st.billed))}${kv('Получено',booked(st.paid,'green'))}${st.billed?`<small class=share>Оплачено ${percent(st.paid/st.billed)} от выставленной суммы</small>`:''}<div class="space">${btn('money',un?'Выставить счёт':'Счета и платежи','','blue')}</div></section><section class="box"><h2>Последние события</h2>${events(4)}${btn('history','Весь журнал','','plain')}</section></div></div>`}
+function home(){
+ const un=st.accepted-st.billed;
+ const progress=`<div class="hero box">${art()}<div><button type="button" class="planRow plain" data-a="planInfo" aria-haspopup="dialog"><small>Принято по стоимости</small>${meter(st.plan?st.accepted/st.plan:0,0,'plan')}<small data-money>По стоимости осталось ${rub(st.plan-st.accepted)} · ${volumeStatus()}</small></button></div></div>`;
+ const queue=owner?`<section class="box queue"><div class="between"><h2>Приёмка работ</h2>${st.waiting?tag(words(st.waiting,'report')+' на проверке','wait'):''}</div>${st.waiting>6?btn('reports','Все отчёты · '+st.waiting+' на проверке'):''}${reportRows(true)||empty('Новых отчётов на проверку нет.')}</section>`:'';
+ const works=`<section class="box siteWork"><div class="between"><h2>Работы на объекте</h2>${owner?btn('lines','Вся смета','','plain'):''}</div>${project.lines.slice(0,owner?8:project.lines.length).map((l,j)=>{let v=info(project,j);return `<div class="entry workEntry">${workRow(l,j,v)}${reviewLinks(j)}</div>`}).join('')||empty('Смета пока пуста')}</section>`;
+ const accounts=`<section class="box settle">${infoHeading('settle','Расчёты с заказчиком',`Принято на ${rub(st.accepted)}. Из этой суммы уже выставлено ${rub(st.billed)}. Остаток без счёта — ${rub(un)}. Долг заказчика считаем только по выставленным счетам.`)}${kv('Принято без счёта',rub(un))}${kv('Выставлено',rub(st.billed))}${kv('Получено',booked(st.paid,'green'))}${st.billed?`<small class=share>Оплачено ${percent(st.paid/st.billed)} от выставленной суммы</small>`:''}<div class="space">${btn('money',un?'Выставить счёт':'Счета и платежи','','blue')}</div></section>`;
+ return briefActions()+metrics()+`<div class="grid"><div><div class="sitePulse">${progress}${queue}</div>${works}</div><div>${accounts}<section class="box"><h2>Последние события</h2>${events(4)}${btn('history','Весь журнал','','plain')}</section></div></div>`;
+}
 function lines(){return (owner?smartReceipt():'')+(field?'':metrics())+`<section class="box estimate${project.lines.length>=24?' longEstimate':''}${field?' fieldEstimate':''}"><div class="between"><h2>${field?'Мои работы':'Смета и сроки'}</h2>${owner?btn('csv',saveMark+'CSV','','export'):''}</div>${project.lines.map((l,j)=>{if(field&&l.who!==person)return '';let v=info(project,j);return `<div class="list"><div>${workRow(l,j,v,true)}</div><div class="workPlan"><small>По смете</small><b>${vol(l.qty,l)}</b></div><div class="workTaken"><small>Принято</small><b>${vol(v.accepted,l)}</b></div><div class="workCost">${field?'':`<small data-money>${rub(l.price)} / ${esc(l.unit)}</small><b data-money>${rub(cost(l.qty,l.price))}</b>`}</div><div class="actions">${v.accepted===l.qty?'<span class="workDone">Всё принято</span>':''}${reviewLinks(j)}${v.left&&assignedWork(l)?btn('send',v.rework&&!v.fresh?'Сдать повторно':'Сдать',j,'blue'):''}${owner&&!v.all.length?btn('edit',assignedWork(l)?'Изменить':'Назначить прораба',j,'editKey'):''}</div></div>`}).join('')||empty('Нет работ. Владелец может добавить их в смету.')}</section>`}
 // Reports are appended. Both shortcuts and cards use the original indices, newest first.
 function visibleReportIds(pending,limit=Infinity){
@@ -3474,7 +3653,7 @@ function sheetProjection(w,h,[a,b,c,d]){
   0,0,1,0,a[0],a[1],0,1
  ].join(',')})`;
 }
-function sheetPath(source,dest,edge,full){
+function sheetPath(source,dest,edge,full,desktop=false){
  const up=edge==='bottom',w=dest.w,h=dest.h,depth=h,span=w;
  const cx=source.left+source.width/2-dest.x,cy=source.top+source.height/2-dest.y;
  // Inscribe the *whole first frame* in the pressed key, not in the rail.
@@ -3493,8 +3672,11 @@ function sheetPath(source,dest,edge,full){
   const arc=Math.sin(Math.PI*ease((t-.1)/.81));
   const near=mix(start,0,lift)+arc*depth*(full?.037:.018);
   const far=near+depth*mix(scale,1,flight);
+  // Keep the curl on a wide page shallow enough that a column of figures
+  // tracks its header. Both edges still leave the same physical tile.
+  const bend=desktop?.46:1;
   const front=mix(scale,1,ease((t-.076)/(full?.704:.776)));
-  const rear=mix(scale,1,ease((t-(full?.19:.153))/(full?.81:.847)));
+  const rear=mix(front,mix(scale,1,ease((t-(full?.19:.153))/(full?.81:.847))),bend);
   const skew=(full?1:.38)*arc*Math.min(16,span*.024);
   const mid=mix(centre,span/2,(rear-scale)/(1-scale));
   const lead=mix(centre,span/2,(front-scale)/(1-scale))-skew;
@@ -3507,11 +3689,10 @@ function sheetPath(source,dest,edge,full){
  }
  return frames;
 }
-function sheetArea(rect,nav,edge,width,height){
- const x=edge==='left'?rect.left:0;
+function sheetArea(rect,nav,edge,height){
  const y=Math.max(0,rect.top,edge==='top'?nav.bottom:0);
- const bottom=edge==='bottom'?nav.top:height;
- return {x,y,w:width-x,h:bottom-y};
+ const bottom=edge==='bottom'?Math.min(nav.top,height):height;
+ return {x:rect.left,y,w:rect.width,h:bottom-y};
 }
 // The selected route changes, but the physical keys need not be recreated.
 // Only the shell markup is compared. Never cache project data or a page.
@@ -3541,6 +3722,7 @@ function mountPages(markup){
  const back=prev.back,r=prev.rect;
  back.className='departingPane';back.inert=true;back.setAttribute('aria-hidden','true');
  back.style.cssText=`position:fixed;top:${r.top}px;left:0;width:${prev.width}px;z-index:1;pointer-events:none;overflow-anchor:none`;
+ if(!prev.phone)back.style.clipPath=`inset(0 0 max(0px,100% - ${prev.height-r.top}px))`;
  for(const el of back.querySelectorAll('[id]')){
   el.dataset.departed=el.id;el.id='prev-'+el.id;
  }
@@ -3560,17 +3742,17 @@ function mountPages(markup){
 function prepareSheet(old,y){
  const rect=old.getBoundingClientRect();
  const nav=$('nav').getBoundingClientRect();
- const width=root.clientWidth,scroll=window.scrollY;
- return {back:old.parentElement,rect,nav,width,scroll,phone:innerWidth<=830,height:innerHeight,
+ const area=pageScroller(),width=area.clientWidth,scroll=area.scrollTop,phone=innerWidth<=830;
+ return {back:old.parentElement,rect,nav,width,scroll,phone,height:phone?innerHeight:area.clientHeight,
    texture:root.dataset.theme==='night'?getComputedStyle(root).backgroundImage:'none',
-   fast:!scroll&&!y&&typeof ResizeObserver==='function'&&width===innerWidth};
+   fast:!scroll&&!y&&typeof ResizeObserver==='function'&&(width===innerWidth||!phone&&CSS.supports('scrollbar-gutter:stable'))};
 }
 
 // ScrollY alone is not stable: a skipped row above the viewport can acquire
 // its real height when it approaches the screen. Remember only an existing
 // numeric line key and its offset. No row data or DOM is kept in history.
 function estimatePin(){
- if(page!=='lines'||!window.scrollY)return;
+ if(page!=='lines'||!pageScroller().scrollTop)return;
  const list=$('.pageSlot .longEstimate');
  if(!list)return;
  if(sheet?.pin)return sheet.pin;
@@ -3592,7 +3774,7 @@ function returnToLine(main,pin,watch=true){
  if(!row)return;
  const align=()=>{
   const dy=row.getBoundingClientRect().top-pin.top;
-  if(Math.abs(dy)>.51)window.scrollBy(0,Math.round(dy));
+  if(Math.abs(dy)>.51)pageScroller().scrollBy(0,Math.round(dy));
  };
  align();
  if(!watch||typeof ResizeObserver!=='function')return;
@@ -3612,45 +3794,11 @@ function returnToLine(main,pin,watch=true){
  unpin=release;observer.observe(main);frame=requestAnimationFrame(settle);
 }
 
-// Lift the live section from the pressed surface. The rail stays in place.
-function desktopFrames(key,d,full){
- const {w,h}=d,cy=key.top+key.height/2-d.y;
- const initial=Math.min((key.height-16)/h,(key.width-12)/w,.17);
- const x0=key.left+key.width/2-d.x-initial*w/2;
- const exit=.182;
- const ease=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
- const frames=[];
- for(let i=0;i<=40;i++){
-  const t=i/40,leave=ease(t/exit);
-  // On the rail the opening can only grow along the selected row.
-  // Once clear, both sides grow together instead of stretching the type.
-  const f=Math.max(0,(t-exit+.024)/(1-exit+.024));
-  const open=1-(1-f)**3.6*(1+3.6*f);
-  const a=Math.sin(Math.PI*open);
-  const s=initial+(1-initial)*open;
-  const x=x0*(1-leave)+a*w*.029;
-  const y=cy*(1-open)+h*.5*open-a*13;
-  const width=w*s,height=h*s;
-  if(full&&i!==0&&i!==40){
-   // A slight lift towards the viewer. Vertical edge ratio stays below 1.09.
-   const tilt=.041*a,dy=Math.min(h*.013,10)*a;
-   const left=height*(1-tilt)/2,right=height*(1+tilt)/2;
-   const corners=[[x,y-left+dy],[x+width,y-right-dy],
-                  [x+width,y+right-dy],[x,y+left+dy]];
-   frames.push({offset:t,transform:sheetProjection(w,h,corners)});
-  }else{
-   frames.push({offset:t,transform:i===40?'none':`translate3d(${x}px,${y-height/2}px,0) scale(${s})`});
-  }
- }
- return frames;
-}
 function desktopSurface({host,shade},spin,dark){
  // Keep the incoming page opaque instead of blending two full-size images.
  host.style.borderRadius='22px';
  host.style.boxShadow=`inset 0 0 0 1px ${dark?'#d6ecff52':'#fff'},0 2px 5px #09132333,0 17px 42px -10px ${dark?'#000a':'#0d203d4a'}`;
- for(const ink of $('nav .active').querySelectorAll('.keyInk,svg')){
-  spin(ink,'desk-ink',[{opacity:.04},{offset:.08,opacity:.08},{offset:.21,opacity:1},{opacity:1}]);
- }
+ spin($('nav .active svg'),'desk-ink',[{opacity:.16},{offset:.08,opacity:.24},{offset:.21,opacity:1},{opacity:1}]);
  shade.style.background=dark?'#0e1013':'#dce4ee';
  spin(shade,'desk-depth',[{opacity:0},{offset:.33,opacity:.59},{offset:.64,opacity:.89},{opacity:.95}]);
 }
@@ -3658,13 +3806,13 @@ function presentSheet(source,main,prev,level){
  const fast=prev.fast&&sameRail;
  const full=level==='show',phone=prev.phone,nav=fast?prev.nav:$('nav').getBoundingClientRect();
  const viewportHeight=prev.height;
- const edge=phone?(nav.top<viewportHeight/2?'top':'bottom'):'left';
- const r=fast?prev.rect:main.getBoundingClientRect(),d=sheetArea(r,nav,edge,fast?prev.width:root.clientWidth,viewportHeight);
- if(d.w<100||d.h<95||source.width<18||source.height<18||source.bottom<0||source.top>=viewportHeight){
+ const edge=phone&&nav.top<viewportHeight/2?'top':'bottom';
+ const r=fast?prev.rect:main.getBoundingClientRect(),d=sheetArea(r,nav,edge,viewportHeight);
+ if(d.w<100||d.h<95||source.width<18||source.height<18||source.bottom<0||source.top>=innerHeight){
   prev.back.remove();main.parentElement.classList.remove('fromDock');return;
  }
- const old=sheetArea(prev.rect,nav,edge,prev.width,viewportHeight);
- const frames=phone?sheetPath(source,d,edge,full):desktopFrames(source,d,full);
+ const old=sheetArea(prev.rect,nav,edge,viewportHeight);
+ const frames=sheetPath(source,d,edge,full,!phone);
  const slab=(box,z)=>`position:fixed;left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${box.h}px;z-index:${z};overflow:clip;transform-origin:0 0;overflow-anchor:none;pointer-events:none`;
  const host=main.parentElement,space=document.createElement('div'),back=prev.back;
  const shade=document.createElement('div');
@@ -3689,7 +3837,7 @@ function presentSheet(source,main,prev,level){
   host.id='cloth';
   const shadow=phone?'0 6px 15px -5px #07142766':'0 13px 29px -5px #0008';
   const rim=dark?'#bfdbef70':'#ffffffef';
-  host.style.cssText=slab(d,5)+`;background-color:${color};background-image:${texture};background-size:${d.w+d.x}px ${viewportHeight}px;background-position:${-d.x}px ${-d.y}px;contain:strict;will-change:transform;box-shadow:inset 0 0 0 1px ${rim},${shadow};border-radius:${phone?16:20}px`;
+  host.style.cssText=slab(d,5)+`;background-color:${color};background-image:${texture};background-size:${d.w+2*d.x}px ${innerHeight}px;background-position:${-d.x}px ${-d.y}px;contain:strict;will-change:transform;box-shadow:inset 0 0 0 1px ${rim},${shadow};border-radius:${phone?16:20}px`;
   main.inert=true;
   main.style.cssText=`margin:0!important;position:relative;top:${r.top-d.y}px;pointer-events:none`;
   if(fast){
@@ -3702,7 +3850,7 @@ function presentSheet(source,main,prev,level){
   }
   if(prev.scroll&&!fast&&d.y>0){
    // The header may be visible again after leaving a scrolled estimate.
-   back.style.clipPath=`inset(${Math.max(0,d.y-prev.rect.top)}px 0 0)`;
+   back.style.clipPath=`inset(${Math.max(0,d.y-prev.rect.top)}px 0 max(0px,100% - ${viewportHeight-prev.rect.top}px))`;
    shade.style.top=d.y+'px';shade.style.height=d.h+'px';
   }
   const a=spin(host,'sheet-projection',frames);
@@ -3725,12 +3873,12 @@ function routeMotion(to,y=0,pin){
  const level=root.dataset.motion;
  const animate=old&&target&&old.animate&&from!==to&&level!=='off'&&!quietOS.matches&&!document.hidden;
  // Measure the lifted surface before draw changes the active button.
- const source=animate&&(target.querySelector('.keySurface')||target).getBoundingClientRect();
+ const source=animate&&(target.querySelector(innerWidth>830?'.keySurface svg':'.keySurface')||target).getBoundingClientRect();
  const prev=animate&&level!=='calm'&&old.parentElement.classList.contains('pageSlot')&&
   prepareSheet(old,y);
  pendingSheet=prev;
  try{page=to;draw()}finally{pendingSheet=null}
- if(!prev?.fast||!sameRail)window.scrollTo(0,y);
+ if(!prev?.fast||!sameRail)pageScroller().scrollTo(0,y);
  const main=$('main'),button=$('nav .active');
  if(pin&&page==='lines')returnToLine(main,pin,!prev);
  if(!animate||!main||!button||page!==to){if(prev){prev.back.remove();main?.parentElement.classList.remove('fromDock');resumeDecor()}return}
@@ -3820,14 +3968,14 @@ function markResult(op,id){
  if(sheet)stopRoute();
  const sel={accept:`[data-report="${id}"]`,reject:`[data-report="${id}"]`,report:`[data-report="${project.reports.length-1}"]`,bill:`[data-bill="${project.bills.length-1}"]`,pay:`[data-bill="${id}"]`,next:`[data-lead="${id}"]`,lead:`[data-lead="0"]`}[op];
  const row=sel&&$(sel);if(!row)return;
- if(row.getBoundingClientRect().bottom>innerHeight-90)row.scrollIntoView({block:'center',behavior:'auto'});
+ if(row.getBoundingClientRect().bottom>(innerWidth>830?pageScroller().clientHeight-8:innerHeight-90))row.scrollIntoView({block:'center',behavior:'auto'});
  if(root.dataset.motion==='off'||quietOS.matches)return;
  row.dataset.result=['bill','report','lead'].includes(op)?'new':'update';
  row.addEventListener('animationend',resultEnded);
  row.addEventListener('animationcancel',resultEnded);
  if(op==='pay'&&root.dataset.motion!=='calm'){
   const b=project.bills[id],last=b.payments[b.payments.length-1],v=b.amount-amt(b);let fill=row.querySelector('.paidBar i');
-  focusChange(fill,{transform:`scaleX(${(v-last.cash)/v})`},{transform:'scaleX(1)'},460);
+  focusChange(fill,{transform:`scaleX(${(v-last.cash)/v})`},{transform:'scaleX(1)'},1840);
  }
 }
 function paymentProgress(b,j){return `<button type="button" class="payRow plain" data-a="paymentInfo" data-id="${j}" title="Платежи по счёту" aria-haspopup="dialog">${meter((b.amount-amt(b))/b.amount,0,'payment')}<span class="recordLink">История платежей ${detailMark}</span></button>`}
@@ -3939,14 +4087,15 @@ function recordVisit(push=false,panel=false){
  try{history[push?'pushState':'replaceState']({crm:navSession,cursor,panel},'')}
  catch{nativeNav=false} // Some viewers block History on local documents.
 }
-function snapshot(y=window.scrollY){return {page,journalPage,y,site:s.index,role,person}}
+function pageScroller(){return innerWidth>830?$('#app'):document.scrollingElement||root}
+function snapshot(y=pageScroller().scrollTop){return {page,journalPage,y,site:s.index,role,person}}
 function freshRoot(){
  tabPositions.clear();navSession++;cursor=0;visits.length=0;visits.push(snapshot());recordVisit();
 }
 function switchTab(to){
  // Restore only deliberate tab switches. Links, completed operations and new sites start at the top.
- if(to===page&&journalPage===0){window.scrollTo(0,0);return}
- tabPositions.set(page,{y:window.scrollY,num:journalPage,pin:estimatePin()});
+ if(to===page&&journalPage===0){pageScroller().scrollTo(0,0);return}
+ tabPositions.set(page,{y:pageScroller().scrollTop,num:journalPage,pin:estimatePin()});
  const dest=to===page?null:tabPositions.get(to);
  navigate(to,dest?.num||0,false,dest?.y||0,dest?.pin);
 }
@@ -3957,7 +4106,7 @@ function navigate(to,num=0,reset=false,y=0,pin){
  const different=to!==page||num!==journalPage||visits[cursor].site!==s.index;
  if(reset){freshRoot()}
  else if(different){
-  visits[cursor].y=window.scrollY;visits[cursor].pin=estimatePin();
+  visits[cursor].y=pageScroller().scrollTop;visits[cursor].pin=estimatePin();
   visits.length=++cursor;
   recordVisit(!wasOpen);
  }else if(wasOpen)returnFromSheet();
@@ -3978,7 +4127,7 @@ function openSheet(){
  dirtySheet=false;
  if(dialog.open)return;
  stopRoute();
- visits[cursor].y=window.scrollY;dialog.showModal();recordVisit(true,true);
+ visits[cursor].y=pageScroller().scrollTop;dialog.showModal();recordVisit(true,true);
 }
 function closeSheet(){
  if(!dialog.open)return;
@@ -4318,7 +4467,7 @@ if(typeof bubble.showPopover==='function')bubble.setAttribute('popover','manual'
 helpStatus.className='helpStatus';helpStatus.setAttribute('role','status');helpStatus.setAttribute('aria-atomic','true');
 document.body.append(bubble,helpStatus);
 const helpModal=$('dialog'),helpWait=700,helpCoarse=matchMedia('(any-pointer: coarse)');
-let inspecting=false,pointed,delay,helpLeave,activeHelp,helpEffect,helpInput='keyboard',helpSource='',helpPointer,helpPress,helpGhost,helpFinger;
+let inspecting=false,pointed,delay,helpLeave,activeHelp,helpEffect,helpInput='keyboard',helpSource='',helpPointer,helpBridge,helpPress,helpGhost,helpFinger;
 let touchHelp=helpCoarse.matches||navigator.maxTouchPoints>0;
 const helpWatch=new MutationObserver(()=>{
  if(activeHelp&&(!activeHelp.isConnected||activeHelp.closest('[hidden]')||!bubble.isConnected))hideHelp();
@@ -4437,7 +4586,7 @@ function hideHelp(){
  if(activeHelp){
   helpDescribe(activeHelp,false);visibleHelpTarget(activeHelp).removeAttribute('data-help-current');
  }
- activeHelp=null;helpSource='';
+ activeHelp=helpBridge=null;helpSource='';
  if(typeof bubble.hidePopover==='function'&&bubble.matches(':popover-open'))bubble.hidePopover();
  bubble.hidden=true;helpStatus.textContent='';
 }
@@ -4493,16 +4642,14 @@ function helpRegion(e,panel){
  const x=v?.offsetLeft||0,y=v?.offsetTop||0,w=v?.width||root.clientWidth,h=v?.height||root.clientHeight;
  const box={left:x+8+inset('left'),right:x+w-8-inset('right'),top:y+8+inset('top'),bottom:y+h-8-inset('bottom')};
  if(root.hasAttribute('data-reserve')&&root.clientWidth<=830)box.bottom=Math.min(box.bottom,y+h-108-inset('bottom'));
- // A touch-enabled desktop needs its fixed rail for the next tap, even with large type.
- if(!panel&&helpSource==='tap'&&root.clientWidth>830&&!e.closest('aside')){
-  const rail=$('#app aside')?.getBoundingClientRect();
-  if(rail&&box.right-rail.right>=200)box.left=Math.max(box.left,rail.right+8);
- }
- const nav=!panel&&root.clientWidth<=830&&!e.closest('nav')&&$('#app nav');
+ const nav=!panel&&(root.clientWidth>830||!e.closest('nav'))&&$('#app nav');
  if(nav){
   const n=nav.getBoundingClientRect();
   if(n.bottom>y&&n.top<y+h){
-   if(n.top<=y+h/2)box.top=Math.max(box.top,n.bottom+8);
+   // The desktop dock leaves useful space to either side; only phones
+   // reserve a full-width band at the top or bottom.
+   if(root.clientWidth>830)box.dock=n;
+   else if(n.top<=y+h/2)box.top=Math.max(box.top,n.bottom+8);
    else box.bottom=Math.min(box.bottom,n.top-8);
   }
  }
@@ -4519,15 +4666,17 @@ function helpClip(target,area){
  for(let p=target.parentElement;p&&p!==document.body;p=p.parentElement){
   const s=getComputedStyle(p),clip=a=>/hidden|auto|scroll|clip/.test(a);
   if(clip(s.overflowX)||clip(s.overflowY))cut(p.getBoundingClientRect(),clip(s.overflowX),clip(s.overflowY));
+  if(area.dock&&p.localName==='nav')break; // Its in-flow header can scroll out of view.
  }
  return r;
 }
 // Geometry uses fractional CSS pixels throughout. On each side, try a
 // centred placement and then slide along the edge without losing the anchor.
-function helpPlace(area,b,w,h,avoid=[],sideFirst=false,compactMin=40){
+function helpPlace(area,b,w,h,avoid=[],aboveOnly=false,compactMin=40){
  const gap=10,clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
- const vertical=[['below',b.bottom+gap],['above',b.top-gap-h]],horizontal=[['right',b.right+gap],['left',b.left-gap-w]];
- const sides=sideFirst?horizontal.concat(vertical):vertical.concat(horizontal);
+ if(aboveOnly)area={...area,bottom:Math.min(area.bottom,b.top-gap)};
+ const above=['above',(aboveOnly?area.bottom:b.top-gap)-h];
+ const sides=aboveOnly?[above]:[['below',b.bottom+gap],above,['right',b.right+gap],['left',b.left-gap-w]];
  let soft=null;
  for(const [side,fixed] of sides){
   const horizontalEdge=side==='below'||side==='above';
@@ -4571,7 +4720,7 @@ function helpPlace(area,b,w,h,avoid=[],sideFirst=false,compactMin=40){
  }
  if(best)return best;
  if(soft)return soft;
- if(avoid.some(r=>r.soft))return helpPlace(area,b,w,h,avoid.filter(r=>!r.soft),sideFirst,compactMin);
+ if(avoid.some(r=>r.soft))return helpPlace(area,b,w,h,avoid.filter(r=>!r.soft),aboveOnly,compactMin);
  // This size has no safe interval. The caller must retry smaller widths
  // and the full viewport; never return unverified coordinates over money.
  return {crowded:true};
@@ -4642,7 +4791,10 @@ function helpScopes(scope,area){
 }
 function helpObstacles(anchor,area,panel){
  const regions=[];
- if(helpSource==='hover'&&helpPointer){
+ const dock=area.dock,key=dock&&anchor.closest('nav');
+ if(dock&&!key)regions.push({left:dock.left-8,right:dock.right+8,top:dock.top-8,bottom:dock.bottom+8});
+ // Dock tips already clear the whole hit target, even at its top pixel.
+ if(helpSource==='hover'&&helpPointer&&!key){
   const {x,y}=helpPointer;regions.push({left:x-12,right:x+12,top:y-12,bottom:y+12});
  }
  const scope=panel||$('#app')||document;
@@ -4673,7 +4825,7 @@ function helpObstacles(anchor,area,panel){
 }
 // Compare the cost of wrapping with that of using a clear strip further away.
 // The previous first-fit search traded an entire free row for a 120px column.
-function fitHelp(area,b,avoid,sideFirst,caption){
+function fitHelp(area,b,avoid,aboveOnly,caption){
  const available=area.right-area.left,phone=root.clientWidth<=830;
  const width=Math.min(available,phone?440:315);
  const preferred=Math.min(width,phone?232:205);
@@ -4682,7 +4834,7 @@ function fitHelp(area,b,avoid,sideFirst,caption){
   bubble.removeAttribute('data-panel');bubble.removeAttribute('data-tight');
   bubble.style.maxWidth=w+'px';bubble.style.maxHeight=(area.bottom-area.top)+'px';
   const box=bubble.getBoundingClientRect();
-  const p=helpPlace(area,b,box.width,box.height,blocks,sideFirst);
+  const p=helpPlace(area,b,box.width,box.height,blocks,aboveOnly);
   if(p.crowded)return;
   if(p.panel){
    bubble.dataset.panel=caption;bubble.style.maxHeight=p.maxH+'px';
@@ -4712,22 +4864,27 @@ function fitHelp(area,b,avoid,sideFirst,caption){
  return best;
 }
 function positionHelp(e,panel){
- const a=helpRegion(e,panel),anchor=visibleHelpTarget(e),b=helpClip(anchor,a);
- if(b.right<=b.left||b.bottom<=b.top||a.right-a.left<40||a.bottom-a.top<32)return false;
- // Leave room for the lifted key to return without moving its tooltip.
- if(helpSource==='hover'&&anchor.matches('.keySurface')){
+ const a=helpRegion(e,panel),anchor=visibleHelpTarget(e),key=!!a.dock&&e.matches('nav button');
+ const b=helpClip(key?e:anchor,a),hitTop=b.top;
+ if(b.right<=b.left||b.bottom<=b.top)return false;
+ if(key){
+  // Centre on the stationary hit target, but clear the raised, scaled cap.
+  b.top=Math.min(hitTop,anchor.getBoundingClientRect().top);
+  a.bottom=Math.min(a.bottom,a.dock.top);
+ }else if(helpSource==='hover'&&anchor.matches('.keySurface')){
   const rest=helpClip(e,a);
   b.left=Math.min(b.left,rest.left);b.right=Math.max(b.right,rest.right);
   b.top=Math.min(b.top,rest.top);b.bottom=Math.max(b.bottom,rest.bottom);
  }
+ if(a.right-a.left<40||a.bottom-a.top<32)return false;
  if(anchor.matches('.ledgerPair'))bubble.dataset.pair='';
  else delete bubble.dataset.pair;
  Object.assign(bubble.style,{left:'0px',top:'0px'});
- const avoid=helpObstacles(anchor,a,panel),sideFirst=!!anchor.closest('aside')&&root.clientWidth>830;
+ const avoid=helpObstacles(anchor,a,panel);
  const label=(e.getAttribute('aria-label')||e.labels?.[0]?.firstChild?.textContent||e.textContent||'').trim();
  const caption=label&&label.length<=18&&!/\d/.test(label)?label:'Пояснение';
- const best=fitHelp(a,b,avoid,sideFirst,caption);
- const p=best?.p||helpPlace(a,b,a.right-a.left,a.bottom-a.top,avoid,sideFirst,36);
+ const best=fitHelp(a,b,avoid,key,caption);
+ const p=best?.p||helpPlace(a,b,a.right-a.left,a.bottom-a.top,avoid,key,36);
  if(p.crowded)return false;
  bubble.removeAttribute('data-panel');bubble.removeAttribute('data-tight');
  bubble.style.maxWidth=(best?.width||a.right-a.left)+'px';
@@ -4749,6 +4906,12 @@ function positionHelp(e,panel){
   sx=(probe.left-box.left)/100||1;sy=(probe.top-box.top)/100||1;
  }
  bubble.style.left=(p.x-box.left)/sx+'px';bubble.style.top=(p.y-box.top)/sy+'px';
+ if(key&&helpSource==='hover'){
+  // The cap sinks as the pointer crosses the gap. Keep the passage open
+  // over underlying controls without adding a hit target or trapping clicks.
+  const edge=p.y+box.height,left=Math.min(p.x,b.left),right=Math.max(p.x+box.width,b.right);
+  helpBridge=(x,y)=>y>=edge&&y<hitTop&&x>=left&&x<=right;
+ }
  return true;
 }
 // If a picker or modal was opening, its final rectangle can differ from
@@ -4756,7 +4919,7 @@ function positionHelp(e,panel){
 function helpSettled(event){
  const target=activeHelp;
  if(!target||event.pseudoElement||!event.target.contains?.(visibleHelpTarget(target)))return;
- if(helpSource==='hover'&&event.target.matches('.keySurface'))return;
+ if(helpSource==='hover'&&(helpBridge||event.target.matches('.keySurface')))return;
  if(event.type==='transitionend'&&!/^(transform|translate|scale|width|height|top|left|padding|margin|font)/.test(event.propertyName))return;
  requestAnimationFrame(()=>{
   if(activeHelp!==target||bubble.hidden)return;
@@ -4826,7 +4989,7 @@ function helpLeaveSoon(){
 document.addEventListener('pointermove',e=>{
  if(e.pointerType!=='mouse'||e.buttons||inspecting)return;
  helpInput='mouse';helpMouse();helpPointer={x:e.clientX,y:e.clientY};
- if(bubble.contains(e.target)){clearTimeout(helpLeave);helpLeave=null;return}
+ if(bubble.contains(e.target)||helpBridge?.(e.clientX,e.clientY)){clearTimeout(helpLeave);helpLeave=null;return}
  const n=helpTarget(e.target);
  if(!n){helpLeaveSoon();return}
  clearTimeout(helpLeave);helpLeave=null;
@@ -6107,10 +6270,10 @@ function watchDrawing(){
   return;
  }
  if(!drawings.length||typeof IntersectionObserver!=='function')return;
- // Don't spend the reveal behind a fixed toolbar at either edge of the phone.
+ // Don't spend the reveal behind the dock or either phone toolbar.
  const h=innerHeight;
- const bar=innerWidth<=830?document.querySelector('nav')?.getBoundingClientRect():null;
- const top=bar&&bar.top<h/2?Math.max(0,bar.bottom):0;
+ const bar=document.querySelector('nav')?.getBoundingClientRect();
+ const top=bar&&innerWidth<=830&&bar.top<h/2?Math.max(0,bar.bottom):0;
  const bottom=bar&&!top?Math.max(0,h-bar.top):0;
  if(h-top-bottom<140){
   for(const el of drawings)el.classList.remove('watchArt');
